@@ -103,5 +103,12 @@ durable business ID (`subscription.id`) rather than a browser-session value.
 
 Prefer an ID the business already has for one run of this journey (`checkout.id`,
 `order.id`). If none exists until late in the flow, generate a flow ID at the first
-step. Do not use a shared entity ID such as `organization.slug` or `user.id`: several
-journeys reuse it, so it cannot tell their runs apart.
+step. Do not use a shared entity ID such as `organization.slug` or `user.id` when one
+entity can have many runs: several journeys reuse it, so it cannot tell their runs
+apart. A record created by the run itself is the exception: for sign-up, the new user’s
+ID identifies the run, survives a resend, and is already stored.
+
+Never derive the key from a secret — a confirmation or reset token, a session, a
+password, an API key — not even as a hash or a truncated digest.
+It ties telemetry to a credential, and secrets are usually replaced mid-run (a resend
+issues a new token), which breaks the correlation anyway.

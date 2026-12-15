@@ -34,6 +34,7 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 | J12 | Correlation key | The correlation key exists, when the journey crosses traces | Critical |
 | J13 | Key is the application’s | The correlation key’s `source` is `user` | Low |
 | J14 | Linked pages | For a multi-page browser journey: linked traces and consistent sampling are configured | Important |
+| J15 | Early rejections | Rejections before the handler (rate limit, captcha, invalid state) record a failure outcome and reason | Important |
 
 A missing middle step (J4) is worse than a missing last one: its time and drop-off are
 counted against the step before it.

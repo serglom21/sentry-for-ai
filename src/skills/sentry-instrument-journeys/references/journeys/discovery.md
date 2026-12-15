@@ -51,6 +51,12 @@ Each step records:
 
 List steps in execution order.
 
+Include the rejections that happen before the handler: rate limits, captcha, request
+validation, expired or invalid state in a callback, authentication middleware.
+They are often the most common way a journey fails, and they are easy to miss because
+the handler you traced never runs.
+Record where each is decided, so the spec can say where the failure gets recorded.
+
 ## 4. Filter
 
 Drop:
