@@ -8,8 +8,7 @@ keep one run of it together when it crosses pages, services or queues.
 A goal an actor (a user, a system, a job) completes across **two or more steps or
 components**, with a business consequence: money moves, identity is established or
 changed, a resource is provisioned or destroyed, data is created or lost, a message is
-delivered.
-Sign-up, checkout, send funds, create a project, publish a plan.
+delivered. Sign-up, checkout, send funds, create a project, publish a plan.
 
 Not a journey: a page, a component, a utility, a settings toggle, a design-system piece,
 a health check.
@@ -27,17 +26,14 @@ a health check.
 | Correlation key | Attribute on every span of the run | Which spans belong to the same run, across traces? | Identifies one run of this journey only. See below. |
 
 Name attributes with the journey’s own prefix (`checkout.outcome`,
-`checkout.failure_reason`).
-Before using a key, check `semantics/` for a Sentry-defined attribute with that name:
-reusing one gives it a meaning Sentry does not expect.
+`checkout.failure_reason`). Before using a key, check `semantics/` for a Sentry-defined
+attribute with that name: reusing one gives it a meaning Sentry does not expect.
 
 Span names and operations stay low-cardinality: never put an ID, URL, email or message
-in them.
-Values go in attributes, where they are searchable and groupable.
+in them. Values go in attributes, where they are searchable and groupable.
 
-Sentry shows boolean attributes as the strings `true` and `false`, and a boolean
-outcome merges `failed`, `abandoned` and `rejected`, which usually belong to different
-teams.
+Sentry shows boolean attributes as the strings `true` and `false`, and a boolean outcome
+merges `failed`, `abandoned` and `rejected`, which usually belong to different teams.
 That is why the outcome is a string enum.
 
 Numeric attributes can be aggregated in Trace Explorer (`sum(order.value)`,
@@ -78,8 +74,7 @@ Three requirements:
    four-page journey are kept together about once in 10,000 runs.
 3. **Carry a flow ID.** Generate an ID when the journey starts (for example
    `signup.flow_id`), keep it in `sessionStorage`, and set it on every span of the run
-   until it ends.
-   It is what makes “runs that reached step 3 but not step 4” a query.
+   until it ends. It is what makes “runs that reached step 3 but not step 4” a query.
 
 ### Across queues, jobs or later visits
 
@@ -90,7 +85,6 @@ durable business ID (`subscription.id`) rather than a browser-session value.
 ### Choosing the correlation key
 
 Prefer an ID the business already has for one run of this journey (`checkout.id`,
-`order.id`).
-If none exists until late in the flow, generate a flow ID at the first step.
-Do not use a shared entity ID such as `organization.slug` or `user.id`: several journeys
-reuse it, so it cannot tell their runs apart.
+`order.id`). If none exists until late in the flow, generate a flow ID at the first
+step. Do not use a shared entity ID such as `organization.slug` or `user.id`: several
+journeys reuse it, so it cannot tell their runs apart.

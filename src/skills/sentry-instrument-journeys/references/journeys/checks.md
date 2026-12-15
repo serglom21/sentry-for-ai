@@ -2,21 +2,19 @@
 
 What to check for each chosen journey before writing its spec.
 Each failed check becomes a requirement; each passed one is listed as present and left
-alone.
-Roles and naming are defined in [`journey-model.md`](journey-model.md).
+alone. Roles and naming are defined in [`journey-model.md`](journey-model.md).
 
 ## Sources
 
 Evaluate against what Sentry received when the MCP is available, and against the code
-otherwise.
-Say which in the spec: the code shows what is called, not what arrives — a span can be
-in the code and never reach Sentry (sampled out, disabled SDK, wrong DSN).
+otherwise. Say which in the spec: the code shows what is called, not what arrives — a
+span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong DSN).
 
 - Span names and operations: `search_traces` with fields `span.description` and
   `count()`, then `span.op` and `count()`, sorted by `-count()`, period `30d`.
 - Attributes: `search_attributes` with dataset `spans`, once without a query and once
-  per journey term (`checkout`, `order`).
-  `source` is `sentry` for SDK attributes and `user` for ones the application added.
+  per journey term (`checkout`, `order`). `source` is `sentry` for SDK attributes and
+  `user` for ones the application added.
 
 ## The checks
 
@@ -48,5 +46,5 @@ report it separately from missing.
 - Everything present: there is nothing to add.
   Say so, and do not write a spec with no requirements.
 - Low sample rate (below about 5%): a span missing from Sentry may be sampled out rather
-  than absent.
-  Mark those findings low confidence and check the code before calling them missing.
+  than absent. Mark those findings low confidence and check the code before calling them
+  missing.

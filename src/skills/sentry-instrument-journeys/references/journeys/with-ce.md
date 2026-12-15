@@ -1,10 +1,9 @@
 # Using `ce` for Steps 2, 4 and 5
 
-`ce`, the Critical Experience kit, is an optional command-line tool that automates
-parts of this skill.
-Use it only if `ce --version` already works; do not install it unless the user asks.
-It reads the code locally, and in the mode below it sends nothing anywhere: you do the
-reading, and `ce` checks your work.
+`ce`, the Critical Experience kit, is an optional command-line tool that automates parts
+of this skill. Use it only if `ce --version` already works; do not install it unless the
+user asks. It reads the code locally, and in the mode below it sends nothing anywhere:
+you do the reading, and `ce` checks your work.
 
 What it adds:
 
@@ -43,8 +42,8 @@ ce review --apply ce-work/review-decisions.json
 ce snapshot --org <org> --from-mcp ce-work/mcp-spans.json --merge-into ce-work/observed.json
 ```
 
-`ce discover` with `SENTRY_ORG` set writes `ce-work/SENTRY-MCP.md`, which lists the exact
-calls.
+`ce discover` with `SENTRY_ORG` set writes `ce-work/SENTRY-MCP.md`, which lists the
+exact calls.
 
 ```bash
 # Step 5: generate the specs and copy them to .agents/journeys/.

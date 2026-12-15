@@ -1,10 +1,9 @@
 # Spec format
 
-One file per journey: `.agents/journeys/<journey_id>-SPEC.md`.
-The spec is written for the coding agent that will implement it, so it states what to
-add and nothing it should decide.
-Keep the section numbers: the requirements and acceptance criteria refer to each other
-by number.
+One file per journey: `.agents/journeys/<journey_id>-SPEC.md`. The spec is written for
+the coding agent that will implement it, so it states what to add and nothing it should
+decide. Keep the section numbers: the requirements and acceptance criteria refer to each
+other by number.
 
 ## Template
 
@@ -17,6 +16,7 @@ by number.
 | Impact | <critical, important or normal, as the user set it> |
 | Current state from | <Sentry org and project, last 30 days> or <the code> |
 | Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
+| Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
 | Requirements | <n> |
 
 ## 0. Instructions for the implementing agent
@@ -61,7 +61,11 @@ operation or attribute.
 <Setup, only when the SDK is not installed: the platform’s install and init, with
 tracing enabled and the DSN read from the environment.>
 
-<The exact calls for this platform, copied from its custom-instrumentation docs page:
+<For OpenTelemetry over OTLP: the exporter setup, then the OpenTelemetry calls the
+code already uses. Span and attribute names are the same either way.>
+
+<For the Sentry SDK, the exact calls for this platform, copied from its
+custom-instrumentation docs page:
 start the root span, start a child span, set an attribute, mark an error status, and
 — for a multi-page journey — the browser tracing options from the journey model.>
 

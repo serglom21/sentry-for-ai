@@ -3,6 +3,14 @@
 How to find candidate journeys and cite them so the user can check each one.
 The definition of a journey is in [`journey-model.md`](journey-model.md).
 
+## 0. Existing specs
+
+If `.agents/journeys/` already holds specs, list their journeys as candidates and check
+each one against the code: do the cited steps still exist, and does the spec target this
+application’s language and SDK? Keep what checks out, mark what does not, and still look
+for journeys they miss (steps 1–3 below).
+An existing spec is earlier work to verify, not a decision already made.
+
 ## 1. Start from what people wrote down
 
 These name the product’s flows in the team’s own words.
@@ -16,8 +24,8 @@ Collect them before reading code:
 - **Existing Sentry spans** — custom span names already in the code, and, with the MCP,
   in `search_traces`.
 
-Group what you find by vocabulary: `checkout.spec.ts`, `track("Checkout Started")` and
-a “Checkout” docs page are one candidate.
+Group what you find by vocabulary: `checkout.spec.ts`, `track("Checkout Started")` and a
+“Checkout” docs page are one candidate.
 
 ## 2. Look for what the tests miss
 
@@ -28,12 +36,12 @@ sends.
 
 ## 3. Trace each candidate through the code
 
-For each candidate, follow it from entry point (a route, a handler, a form submit, a
-CLI command) through the intermediate steps to its effect (a payment call, a database
-write, an email sent).
-Use directory listings, search and file reads.
+For each candidate, follow it from entry point (a route, a handler, a form submit, a CLI
+command) through the intermediate steps to its effect (a payment call, a database write,
+an email sent). Use directory listings, search and file reads.
 Do not infer a step from a file or function name alone: open it.
 
+Trace past the entry point: a route or handler is where a step starts, not the step.
 Each step records:
 
 - an ID (`payment`), a one-line description, and the surface it runs on (browser,
