@@ -17,12 +17,12 @@ a health check.
 
 | Role | Carried by | What it answers | Rules |
 | --- | --- | --- | --- |
-| Root span | One span per run, opened at the first step, ended at a terminal event | Where a run starts and ends | Named after the journey, for example `checkout`. |
-| Step spans | One child span per step | Where time goes and where runs stop | Named `<journey>.<step>`, for example `checkout.payment`. |
-| Outcome | Attribute on the root span | Did it succeed? | String enum, never boolean. Set on every terminal path, including errors and abandonment. |
-| Failure reason | Attribute on the root span when the outcome is not success | Why did it fail? | Coded enum (`card_declined`, `out_of_stock`), never free text or an exception message. |
-| Value | Numeric attribute on the root span | What was it worth? | A number (`order.value`), with the unit in the name or the spec. Never a formatted string. |
-| Segment | Attribute on the root span | For whom? | Low-cardinality (`plan_tier`, `region`), never a user ID or email. |
+| Root span | One span per run, opened at the first step, ended at a terminal event; only when the whole run is one request or one page (see below) | Where a run starts and ends | Named after the journey, for example `checkout`. |
+| Step spans | One span per step | Where time goes and where runs stop | Named `<journey>.<step>`, for example `checkout.payment`. |
+| Outcome | Attribute on the root span, or on the terminal step’s span when there is no root span | Did it succeed? | String enum, never boolean. Set on every terminal path the code can see, including errors. |
+| Failure reason | Next to the outcome, when the outcome is not success | Why did it fail? | Coded enum (`card_declined`, `out_of_stock`), never free text or an exception message. |
+| Value | Next to the outcome | What was it worth? | A number (`order.value`), with the unit in the name or the spec. Never a formatted string. |
+| Segment | Next to the outcome | For whom? | Low-cardinality (`plan_tier`, `region`), never a user ID or email. |
 | Correlation key | Attribute on every span of the run | Which spans belong to the same run, across traces? | Identifies one run of this journey only. See below. |
 
 Name attributes with the journey’s own prefix (`checkout.outcome`,
@@ -75,6 +75,23 @@ Three requirements:
 3. **Carry a flow ID.** Generate an ID when the journey starts (for example
    `signup.flow_id`), keep it in `sessionStorage`, and set it on every span of the run
    until it ends. It is what makes “runs that reached step 3 but not step 4” a query.
+
+### Across several requests to a server
+
+A server-side journey made of separate requests (sign up, then confirm from an email
+link; request a reset, then set a new password) has no span that is open for the whole
+run, so there is no root span.
+Each request opens its own step span, `<journey>.<step>`, carrying the correlation key.
+The terminal step’s span carries the outcome, failure reason, value and segment.
+The first step’s span carries the correlation key and marks the start.
+
+Abandonment (the user never clicked the link) produces no request, so no span can record
+it.
+Measure it instead: runs whose first step has a correlation key that never appears on
+a terminal step within a set time.
+If the code already rejects a late attempt (an expired token at the confirm step), that
+rejection is a terminal outcome the code can record, for example `expired`. Say in the
+spec which of the two applies; do not ask for an `abandoned` value the code cannot set.
 
 ### Across queues, jobs or later visits
 

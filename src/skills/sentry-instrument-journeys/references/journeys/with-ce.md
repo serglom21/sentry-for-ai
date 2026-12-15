@@ -5,6 +5,11 @@ of this skill. Use it only if `ce --version` already works; do not install it un
 user asks. It reads the code locally, and in the mode below it sends nothing anywhere:
 you do the reading, and `ce` checks your work.
 
+If the repository’s `AGENTS.md` says not to read `ce-work/`, that line was written by an
+older `ce` and is about implementing specs.
+Ask the user before using `ce` anyway; `ce report` from a current `ce` rewrites the
+line.
+
 What it adds:
 
 - it checks that every cited file, line and symbol exists, and drops journeys with fewer

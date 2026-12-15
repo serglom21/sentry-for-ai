@@ -79,8 +79,8 @@ start the root span, start a child span, set an attribute, mark an error status,
 
 Each is a Trace Explorer query that works with no setup.
 
-**A1** — Completion: group the root span `checkout` by `checkout.outcome`; every run has
-exactly one value.
+**A1** — Completion: group the span that carries the outcome by `checkout.outcome`;
+every completed run has exactly one value.
 
 **A2** — Drop-off: count each step span; each step’s count is at most the previous
 step’s.

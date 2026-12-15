@@ -20,12 +20,12 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 
 | ID | Check | Passes when | Impact |
 | --- | --- | --- | --- |
-| J1 | Root span | A span with the journey’s root name exists | Critical |
+| J1 | Start | The root span exists, or for a multi-request journey the first step’s span | Critical |
 | J2 | Terminal step | The last step’s span exists | Critical |
 | J3 | Every step | Each step’s span exists | Per step; default Normal |
 | J4 | No dark segment | No run of missing steps sits between two present ones | Important |
 | J5 | No name drift | No present span differs from a step name only in punctuation or word order (`checkout.payment_authorized` vs `checkout.payment.authorize`) | Normal |
-| J6 | Outcome | The outcome attribute exists | Critical |
+| J6 | Outcome | The outcome attribute exists, on the root span or the terminal step’s span | Critical |
 | J7 | Outcome type | The outcome is a string, not a boolean | Important |
 | J8 | Failure reason | A failure-reason attribute exists, when the outcome has non-success values | Important |
 | J9 | Value | A value attribute exists, when the journey moves money or a quantity | Important |
