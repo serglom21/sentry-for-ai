@@ -1,0 +1,52 @@
+# Checks
+
+What to check for each chosen journey before writing its spec.
+Each failed check becomes a requirement; each passed one is listed as present and left
+alone.
+Roles and naming are defined in [`journey-model.md`](journey-model.md).
+
+## Sources
+
+Evaluate against what Sentry received when the MCP is available, and against the code
+otherwise.
+Say which in the spec: the code shows what is called, not what arrives — a span can be
+in the code and never reach Sentry (sampled out, disabled SDK, wrong DSN).
+
+- Span names and operations: `search_traces` with fields `span.description` and
+  `count()`, then `span.op` and `count()`, sorted by `-count()`, period `30d`.
+- Attributes: `search_attributes` with dataset `spans`, once without a query and once
+  per journey term (`checkout`, `order`).
+  `source` is `sentry` for SDK attributes and `user` for ones the application added.
+
+## The checks
+
+| ID | Check | Passes when | Impact |
+| --- | --- | --- | --- |
+| J1 | Root span | A span with the journey’s root name exists | Critical |
+| J2 | Terminal step | The last step’s span exists | Critical |
+| J3 | Every step | Each step’s span exists | Per step; default Normal |
+| J4 | No dark segment | No run of missing steps sits between two present ones | Important |
+| J5 | No name drift | No present span differs from a step name only in punctuation or word order (`checkout.payment_authorized` vs `checkout.payment.authorize`) | Normal |
+| J6 | Outcome | The outcome attribute exists | Critical |
+| J7 | Outcome type | The outcome is a string, not a boolean | Important |
+| J8 | Failure reason | A failure-reason attribute exists, when the outcome has non-success values | Important |
+| J9 | Value | A value attribute exists, when the journey moves money or a quantity | Important |
+| J10 | Value type | The value attribute is a number | Important |
+| J11 | Segment | A segment attribute exists | Normal |
+| J12 | Correlation key | The correlation key exists, when the journey crosses traces | Critical |
+| J13 | Key is the application’s | The correlation key’s `source` is `user` | Low |
+| J14 | Linked pages | For a multi-page browser journey: linked traces and consistent sampling are configured | Important |
+
+A missing middle step (J4) is worse than a missing last one: its time and drop-off are
+counted against the step before it.
+Name drift (J5) produces no error and no data, and the fix is a rename, not new code —
+report it separately from missing.
+
+## Reading the result
+
+- J1 or J2 missing: the journey is not observable yet; say so first.
+- Everything present: there is nothing to add.
+  Say so, and do not write a spec with no requirements.
+- Low sample rate (below about 5%): a span missing from Sentry may be sampled out rather
+  than absent.
+  Mark those findings low confidence and check the code before calling them missing.

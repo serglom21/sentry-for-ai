@@ -60,6 +60,14 @@ flag in pull request comments.
 Review PR #118 and fix the Sentry comments
 ```
 
+**Track business journeys** — Find the flows the business depends on and follow each run
+from start to finish, with how it ended and why it failed.
+
+```
+Which user flows in this app should we track in Sentry?
+Instrument our checkout so we can see where it fails
+```
+
 **Configure monitoring** — Set up alerts, instrument AI/LLM calls, connect OpenTelemetry
 pipelines.
 
@@ -124,6 +132,7 @@ To build any target locally, run `src/plugins/<agent>/build.sh <output-dir>`
 
 | Skill | What it does |
 | --- | --- |
+| `sentry-instrument-journeys` | Find an application’s key business journeys (sign-up, checkout, provisioning) and instrument them end to end, with an outcome, failure reason and value. Writes a spec per journey, then implements it on request |
 | `sentry-otel-exporter-setup` | Configure OTel Collector with the Sentry exporter for multi-project routing |
 | `sentry-create-alert` | Create alerts via the Sentry workflow engine API |
 | `sentry-snapshots-cocoa` | Set up Sentry Snapshots for Apple/Cocoa projects |

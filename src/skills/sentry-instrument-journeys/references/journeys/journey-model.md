@@ -1,0 +1,96 @@
+# Journey model
+
+What a journey is in Sentry terms, the roles its spans and attributes play, and how to
+keep one run of it together when it crosses pages, services or queues.
+
+## What counts as a journey
+
+A goal an actor (a user, a system, a job) completes across **two or more steps or
+components**, with a business consequence: money moves, identity is established or
+changed, a resource is provisioned or destroyed, data is created or lost, a message is
+delivered.
+Sign-up, checkout, send funds, create a project, publish a plan.
+
+Not a journey: a page, a component, a utility, a settings toggle, a design-system piece,
+a health check.
+
+## Roles
+
+| Role | Carried by | What it answers | Rules |
+| --- | --- | --- | --- |
+| Root span | One span per run, opened at the first step, ended at a terminal event | Where a run starts and ends | Named after the journey, for example `checkout`. |
+| Step spans | One child span per step | Where time goes and where runs stop | Named `<journey>.<step>`, for example `checkout.payment`. |
+| Outcome | Attribute on the root span | Did it succeed? | String enum, never boolean. Set on every terminal path, including errors and abandonment. |
+| Failure reason | Attribute on the root span when the outcome is not success | Why did it fail? | Coded enum (`card_declined`, `out_of_stock`), never free text or an exception message. |
+| Value | Numeric attribute on the root span | What was it worth? | A number (`order.value`), with the unit in the name or the spec. Never a formatted string. |
+| Segment | Attribute on the root span | For whom? | Low-cardinality (`plan_tier`, `region`), never a user ID or email. |
+| Correlation key | Attribute on every span of the run | Which spans belong to the same run, across traces? | Identifies one run of this journey only. See below. |
+
+Name attributes with the journey’s own prefix (`checkout.outcome`,
+`checkout.failure_reason`).
+Before using a key, check `semantics/` for a Sentry-defined attribute with that name:
+reusing one gives it a meaning Sentry does not expect.
+
+Span names and operations stay low-cardinality: never put an ID, URL, email or message
+in them.
+Values go in attributes, where they are searchable and groupable.
+
+Sentry shows boolean attributes as the strings `true` and `false`, and a boolean
+outcome merges `failed`, `abandoned` and `rejected`, which usually belong to different
+teams.
+That is why the outcome is a string enum.
+
+Numeric attributes can be aggregated in Trace Explorer (`sum(order.value)`,
+`p50(order.value)`) with no setup; a number sent as a string cannot.
+
+## Keeping a run together
+
+A trace covers one request, or one page in a browser.
+Many journeys span more than one: a multi-page sign-up, a checkout that hands off to a
+payment page, an order that continues in a queue worker.
+Decide which case applies and put the matching requirements in the spec.
+
+### One request or one page
+
+Nothing extra: the root span and its children are in one trace.
+
+### Across services
+
+The SDK propagates the trace through outgoing HTTP requests when the target is listed in
+`tracePropagationTargets` and the server allows the trace headers.
+`references/concepts/tracing.md` covers this; when propagation fails, one run becomes
+two unrelated traces.
+
+### Across pages in a browser
+
+Each page load or navigation starts a new trace, so the trace ID cannot hold a
+multi-page journey together.
+Three requirements:
+
+1. **Link the traces.** Configure the browser tracing integration with
+   `linkPreviousTrace: "session-storage"` for a multi-page application (the default,
+   in-memory, covers single-page apps).
+   Each trace then links to the previous one, and the trace view can step between them.
+   Check the minimum SDK version on the platform’s LinkedTraces docs page.
+2. **Sample the run as a whole.** Set `consistentTraceSampling: true` so later pages
+   follow the first page’s sampling decision.
+   Without it, each page is sampled independently: at a 10% rate, all four pages of a
+   four-page journey are kept together about once in 10,000 runs.
+3. **Carry a flow ID.** Generate an ID when the journey starts (for example
+   `signup.flow_id`), keep it in `sessionStorage`, and set it on every span of the run
+   until it ends.
+   It is what makes “runs that reached step 3 but not step 4” a query.
+
+### Across queues, jobs or later visits
+
+Put the correlation key in the job payload or message and set it on the worker’s spans.
+For journeys that continue on a later visit (start a trial, upgrade next week), use a
+durable business ID (`subscription.id`) rather than a browser-session value.
+
+### Choosing the correlation key
+
+Prefer an ID the business already has for one run of this journey (`checkout.id`,
+`order.id`).
+If none exists until late in the flow, generate a flow ID at the first step.
+Do not use a shared entity ID such as `organization.slug` or `user.id`: several journeys
+reuse it, so it cannot tell their runs apart.

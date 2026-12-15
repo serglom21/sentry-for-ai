@@ -1,0 +1,14 @@
+needs:
+  # Platform detection + the Sentry docs for per-platform install and span APIs.
+  - sdk-docs.md
+  # Tracing concepts (propagation, sampling, reading a trace). The concept docs
+  # cross-link each other, so the whole dir keeps links resolvable; SKILL.md
+  # decides what is read.
+  - concepts/*.md
+  # Sentry-defined attribute keys, to avoid collisions with journey attributes.
+  - semantics/*.md
+  - search-query-language.md
+  # Step 7: confirm the journey's spans landed. It links the debug-artifacts index.
+  - setup-verification.md
+  - debug-artifacts/*.md
+  - auth-token.md

@@ -1,0 +1,111 @@
+# Spec format
+
+One file per journey: `.agents/journeys/<journey_id>-SPEC.md`.
+The spec is written for the coding agent that will implement it, so it states what to
+add and nothing it should decide.
+Keep the section numbers: the requirements and acceptance criteria refer to each other
+by number.
+
+## Template
+
+````markdown
+# Sentry instrumentation spec: <Journey name>
+
+| | |
+| --- | --- |
+| Journey | <Journey name> (`<journey_id>`) |
+| Impact | <critical, important or normal, as the user set it> |
+| Current state from | <Sentry org and project, last 30 days> or <the code> |
+| Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
+| Requirements | <n> |
+
+## 0. Instructions for the implementing agent
+
+- Implement only the numbered requirements in §4. Everything marked present in §2 and
+  §3 already works: do not change it.
+- Use the span names and attribute keys exactly as written. A misspelled key produces
+  no error and no data.
+- Use only the APIs in §5. §6 lists APIs to avoid.
+- Never put an ID, URL, email or free text in a span name or operation.
+- If a required span has no clear location in the code, stop and ask.
+- When done, list each requirement with the file and line that implements it.
+
+## 1. Why this journey
+
+<One or two sentences in the user’s words: the consequence if it breaks.>
+
+## 2. Spans
+
+| # | Span name | Surface | Step | State |
+| --- | --- | --- | --- | --- |
+| 1 | `checkout` | browser | start | present |
+| 2 | `checkout.payment` | backend | payment | missing: add |
+
+## 3. Attributes
+
+| Key | Type | Role | Values | State |
+| --- | --- | --- | --- | --- |
+| `checkout.outcome` | string | outcome, root span | completed, failed, abandoned | missing: add |
+
+## 4. Requirements
+
+**R1** — <One requirement per failed check, in the form "A span named X MUST be created
+in <surface> for step Y, as a child of Z" or "The root span MUST carry X as a string
+with one of: a, b, c, set on every terminal path".>
+
+**Rn** — No personal data, card data, token or raw provider payload in any span name,
+operation or attribute.
+
+## 5. SDK reference
+
+<Setup, only when the SDK is not installed: the platform’s install and init, with
+tracing enabled and the DSN read from the environment.>
+
+<The exact calls for this platform, copied from its custom-instrumentation docs page:
+start the root span, start a child span, set an attribute, mark an error status, and
+— for a multi-page journey — the browser tracing options from the journey model.>
+
+## 6. Do not use
+
+| Avoid | Use instead |
+| --- | --- |
+| <deprecated or wrong-SDK API from the docs> | <the current API> |
+
+## 7. Acceptance criteria
+
+Each is a Trace Explorer query that works with no setup.
+
+**A1** — Completion: group the root span `checkout` by `checkout.outcome`; every run has
+exactly one value.
+
+**A2** — Drop-off: count each step span; each step’s count is at most the previous
+step’s.
+
+**A3** — Failure reasons: filter `checkout.outcome:failed`, group by
+`checkout.failure_reason`.
+
+**A4** — Value at risk: `sum(checkout.value)` for failed runs, when the journey has a
+value.
+
+## 8. Out of scope
+
+Do not: add dependencies other than the Sentry SDK; change sampling or other SDK options
+beyond what §4 requires; instrument other journeys; create dashboards or alerts;
+refactor unrelated code.
+
+## 9. Open questions
+
+<Each item the user did not settle, marked NEEDS CLARIFICATION: success values, the
+correlation key, a step boundary, a failure-reason list. Do not guess them.>
+````
+
+## Notes
+
+- Only failed checks from [`checks.md`](checks.md) become requirements.
+  If none failed, there is no spec to write.
+- If the SDK is not installed, R1 is the setup, and §5 starts with it.
+  Take the steps from the platform page in `sdk-docs.md`; keep it to errors and tracing.
+- Fetch the platform’s custom-instrumentation page for §5 and §6 at the time of writing.
+  Training data contains removed APIs; the docs are current.
+- For a journey that crosses pages, services or queues, add the requirements from the
+  journey model’s “Keeping a run together” section.
