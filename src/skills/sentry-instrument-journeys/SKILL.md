@@ -135,6 +135,9 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 
 - Only failed checks become requirements.
   Present items are listed as present and protected.
+- Check every attribute key and enumerated value against the scrubbed strings in the
+  journey model (`password`, `auth`, `token`, …) before writing the spec: Sentry
+  replaces those values with `[Filtered]`, and nothing fails until someone looks.
 - Span names and attribute keys are a contract: the verification queries match on the
   literal strings. Check proposed keys against the semantic conventions in
   `references/semantics/` so a journey attribute does not collide with one Sentry

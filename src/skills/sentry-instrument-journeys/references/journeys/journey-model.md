@@ -29,6 +29,18 @@ Name attributes with the journey’s own prefix (`checkout.outcome`,
 `checkout.failure_reason`). Before using a key, check `semantics/` for a Sentry-defined
 attribute with that name: reusing one gives it a meaning Sentry does not expect.
 
+Keep attribute keys and enumerated values clear of the strings Sentry’s default
+server-side scrubbing matches: `password`, `secret`, `passwd`, `api_key`, `apikey`,
+`auth`, `credentials`, `mysql_pwd`, `privatekey`, `private_key`, `token`, `bearer`.
+Sentry replaces the value of an attribute whose key contains one with `[Filtered]` (a
+test run keyed `password_signin.*` and `oauth_signin.*` arrived with every value
+filtered), and its docs say it also matches values that contain them.
+Prefix by the business name instead: `signin.outcome`, `social_signin.outcome`. Span
+names are not scrubbed.
+When a value comes from the service (an existing error code such as
+`invalid_credentials`), either map it to a clean code in the spec or have the user add
+that one key to the project’s Safe Fields; say which in the spec.
+
 Span names and operations stay low-cardinality: never put an ID, URL, email or message
 in them. Values go in attributes, where they are searchable and groupable.
 

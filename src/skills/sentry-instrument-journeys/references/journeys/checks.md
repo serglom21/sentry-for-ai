@@ -35,6 +35,7 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 | J13 | Key is the application’s | The correlation key’s `source` is `user` | Low |
 | J14 | Linked pages | For a multi-page browser journey: linked traces and consistent sampling are configured | Important |
 | J15 | Early rejections | Rejections before the handler (rate limit, captcha, invalid state) record a failure outcome and reason | Important |
+| J16 | Scrub-safe names | No attribute key or enumerated value contains a string Sentry’s default scrubbing matches (see the journey model) | Critical |
 
 A missing middle step (J4) is worse than a missing last one: its time and drop-off are
 counted against the step before it.
