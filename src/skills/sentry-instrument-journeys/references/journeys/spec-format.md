@@ -17,6 +17,8 @@ other by number.
 | Current state from | <Sentry org and project, last 30 days> or <the code> |
 | Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
 | Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
+| Signals | Spans, errors<, logs><, metrics> — <who confirmed logs and metrics, and when> |
+| Owner | <team or CODEOWNERS entry, from the context file> |
 | Requirements | <n> |
 
 ## 0. Instructions for the implementing agent
@@ -46,6 +48,16 @@ other by number.
 | Key | Type | Role | Values | State |
 | --- | --- | --- | --- | --- |
 | `checkout.outcome` | string | outcome, root span | completed, failed, abandoned | missing: add |
+
+## 3b. Logs and metrics
+
+<Only for the signals settled in Step 3. One row per log or metric.>
+
+| Signal | Name or message | Type and unit | Attributes | Emitted at | State |
+| --- | --- | --- | --- | --- | --- |
+| Log | `checkout failed` (fixed message) | error | `checkout.id`, `checkout.step`, `checkout.failure_reason` | terminal `failed` outcome | missing: add |
+| Metric | `checkout.runs` | counter | `checkout.outcome`, `checkout.failure_reason` | every terminal outcome | missing: add |
+| Metric | `checkout.value` | distribution, `usd` | `checkout.outcome` | every terminal outcome | missing: add |
 
 ## 4. Requirements
 
@@ -91,11 +103,28 @@ step’s.
 **A4** — Value at risk: `sum(checkout.value)` for failed runs, when the journey has a
 value.
 
+**A5** — Failures in Issues: one issue per coded `checkout.failure_reason` for `failed`
+runs; none for `rejected` runs.
+
+**A6** — When logs are opted in: Explore → Logs,
+`severity:[warn,error] has:checkout.failure_reason`, grouped by
+`checkout.failure_reason`.
+
+**A7** — When metrics are opted in: Explore → Metrics, `sum` of `checkout.runs` grouped
+by `checkout.outcome`; completion rate as an equation (completed runs divided by all
+runs).
+
+Order the criteria by the goals in the context file: the query that answers the team’s
+first question comes first.
+
 ## 8. Out of scope
 
 Do not: add dependencies other than the Sentry SDK; change sampling or other SDK options
-beyond what §4 requires; instrument other journeys; create dashboards or alerts;
-refactor unrelated code.
+beyond what §4 requires; enable logs or metrics that the Signals row does not list;
+instrument other journeys; create dashboards or alerts; refactor unrelated code.
+
+<If logs or metrics were not chosen: one line saying they are available for this
+journey and what each would add, without repeating it elsewhere.>
 
 ## 9. Open questions
 
@@ -113,3 +142,6 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
   Training data contains removed APIs; the docs are current.
 - For a journey that crosses pages, services or queues, add the requirements from the
   journey model’s “Keeping a run together” section.
+- Logs, metrics and errors follow [`signals.md`](signals.md); their §5 calls come from
+  the platform’s logs and metrics pages, routed through the logger the code already
+  uses.

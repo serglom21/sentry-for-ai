@@ -1,6 +1,6 @@
 ---
 name: sentry-instrument-journeys
-description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and instrument them in Sentry as end-to-end traces with an outcome, a failure reason and a business value — propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives, then write a spec or implement it. Use when asked to track a user flow, funnel, business process or critical journey, or to see where users drop off or fail.
+description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and instrument them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives, then write a spec or implement it. Use when asked to track a user flow, funnel, business process or critical journey, or to see where users drop off or fail.
 license: Apache-2.0
 ---
 # Sentry Instrument Journeys
@@ -10,7 +10,9 @@ run of one can be followed in Sentry from start to finish, with how it ended, wh
 failed, and what it was worth.
 Automatic instrumentation gives requests and queries; it does not know where a checkout
 starts, which steps it has, or whether it succeeded.
-This skill adds that layer and nothing else.
+This skill adds that layer: spans for every journey, errors for the failures that need a
+fix, and — when the customer opts in — logs for failure detail and metrics for exact
+counts.
 
 The playbook is here.
 The journey model, the discovery method, the checks and the spec format are in
@@ -50,7 +52,16 @@ thing.
 - **Do not change application code until the user asks you to implement** (Step 6).
   Steps 1–5 produce a spec.
 
-## Step 1 — Set the scope
+## Step 1 — Set the scope and gather context
+
+Read `.agents/journeys/CONTEXT.md` if it exists: it holds goals, the signals decision,
+naming conventions and owners recorded by the user, a Sentry Solutions Engineer or an
+earlier run, and it outranks your own inference.
+Then gather what is missing as
+[`references/journeys/context.md`](references/journeys/context.md) describes — from the
+repository, from Sentry through the MCP, and one question to the user about goals and
+constraints. Everything after this step uses it: which candidates you lead with, the
+names you propose, the signals you offer, the owners in the spec.
 
 | The user… | Do |
 | --- | --- |
@@ -109,7 +120,15 @@ For each chosen journey, confirm with the user:
 - the correlation key, if the journey has one (see
   [`references/journeys/journey-model.md`](references/journeys/journey-model.md)).
 
-Record their answers as given.
+Then settle the signals for the chosen journeys, following
+[`references/journeys/signals.md`](references/journeys/signals.md): spans always; errors
+for `failed` outcomes; logs and metrics only when the evidence and the user say the plan
+has room for them and they help this journey.
+Show the evidence (in use, quota drops, sample rate) and ask; never add logs or metrics
+by default.
+
+Record their answers as given, and write them to `.agents/journeys/CONTEXT.md` (see the
+context reference for what not to store).
 If they don’t know, leave the item open; the spec lists it under open questions.
 
 ## Step 4 — Check what Sentry already receives
@@ -125,6 +144,10 @@ key, multi-page linking) and how to evaluate each one.
   application added. Scope both to the project that runs the journey when you know it.
 - **Without it:** read the code for existing spans and attributes, and say in the spec
   that the current state comes from the code, not from what Sentry received.
+
+For journeys with logs or metrics, also check what already arrives: `search_logs` and
+`search_metrics` for the journey’s names, so an existing log line or counter is extended
+rather than duplicated.
 
 The result is, per check, present or missing — with the span name or attribute you saw.
 
@@ -148,6 +171,14 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
   Include the deprecated APIs the platform’s docs warn about under “Do not use”.
 - A journey that crosses pages, processes or queues needs its linking requirements; the
   journey model covers which.
+- Include only the signals settled in Step 3. Logs and metrics follow the volume and
+  cardinality rules in the signals reference, and their APIs come from the platform’s
+  logs and metrics docs pages (check the minimum SDK version).
+  Over OTLP, metrics need the Sentry SDK; if the user declined that, leave metrics out
+  and say so.
+- Use the context: names in the team’s style, failure reasons from the service’s own
+  codes, owners from `CODEOWNERS` or the context file, acceptance queries ordered by the
+  goals the user stated.
 
 Show the user the requirements list and the open questions before finishing.
 
@@ -168,12 +199,18 @@ Run the application and exercise the journey once end to end, the way
 [`references/setup-verification.md`](references/setup-verification.md) describes for
 spans.
 Then confirm with `search_traces` that each required span name arrived and carries
-the outcome attribute.
+the outcome attribute, that no journey attribute reads `[Filtered]`, and — for the
+signals the journey uses — that the failure log arrived (`search_logs`), the counter
+moved (`search_metrics`), and a failed run produced one issue for its coded reason.
+Exercise one failing path as well as the happy one: most requirements live there.
 Report what arrived and what did not.
 
-The spec’s acceptance criteria are the queries to keep: they work in Trace Explorer as
-written, and **Save As** turns any of them into a dashboard widget or an alert.
-For an alert on the journey’s failure rate, hand over to `sentry-create-alert`.
+The spec’s acceptance criteria are the queries to keep: they work in Explore as written,
+and **Save As** turns any of them into a saved query, a dashboard widget or a monitor.
+Offer to save them for the user; create nothing in their Sentry organization without a
+yes. For an alert on the journey’s failure rate, hand over to `sentry-create-alert` with
+the owner from the context file.
+Update the journey’s status in `.agents/journeys/CONTEXT.md` (verified, with the date).
 
 ## If `ce` is installed
 
@@ -185,8 +222,9 @@ template. If `ce --version` works in the shell, read
 
 ## What “done” looks like
 
-The user chose the journeys and set their impact.
+The user chose the journeys, set their impact and decided the signals.
 Each has a spec in `.agents/journeys/` whose requirements are only what is missing, with
-open questions listed rather than guessed.
+open questions listed rather than guessed, and `.agents/journeys/CONTEXT.md` records the
+goals, decisions and status for the next run.
 If the user asked for implementation: the requirements are implemented, and a run of the
 journey shows its spans and outcome in Sentry.

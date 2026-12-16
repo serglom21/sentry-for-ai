@@ -13,8 +13,10 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 - Span names and operations: `search_traces` with fields `span.description` and
   `count()`, then `span.op` and `count()`, sorted by `-count()`, period `30d`.
 - Attributes: `search_attributes` with dataset `spans`, once without a query and once
-  per journey term (`checkout`, `order`). `source` is `sentry` for SDK attributes and
-  `user` for ones the application added.
+  per journey term (`checkout`, `order`).
+- Logs and metrics, when opted in: `search_logs` and `search_metrics` filtered to the
+  journey’s names and attributes.
+  `source` is `sentry` for SDK attributes and `user` for ones the application added.
 
 ## The checks
 
@@ -36,11 +38,18 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 | J14 | Linked pages | For a multi-page browser journey: linked traces and consistent sampling are configured | Important |
 | J15 | Early rejections | Rejections before the handler (rate limit, captcha, invalid state) record a failure outcome and reason | Important |
 | J16 | Scrub-safe names | No attribute key or enumerated value contains a string Sentry’s default scrubbing matches (see the journey model) | Critical |
+| J17 | Failures reach Issues | A `failed` outcome captures an error tagged and fingerprinted with the coded failure reason (not for `rejected`) | Important |
+| J18 | Failure logs | When logs are opted in: one log per non-success terminal outcome, with the run ID, step and coded reason, through the existing logger | Normal |
+| J19 | Journey metrics | When metrics are opted in: a counter per terminal outcome (and value and duration distributions where they apply), with no ID attributes | Normal |
 
 A missing middle step (J4) is worse than a missing last one: its time and drop-off are
 counted against the step before it.
 Name drift (J5) produces no error and no data, and the fix is a rename, not new code —
 report it separately from missing.
+
+J18 and J19 apply only to the signals settled in Step 3 (see
+[`signals.md`](signals.md)); when a signal was declined, the check is not run and not
+reported as missing.
 
 ## Reading the result
 
