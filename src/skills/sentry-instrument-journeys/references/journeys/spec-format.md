@@ -36,6 +36,12 @@ other by number.
 
 <One or two sentences in the user’s words: the consequence if it breaks.>
 
+Questions this answers, in the user’s order (from
+`.agents/journeys/<journey_id>-BRIEF.md`):
+
+- **Q1** — <question>
+- **Q2** — <question>
+
 ## 2. Spans
 
 | # | Span name | Surface | Step | State |
@@ -63,7 +69,8 @@ other by number.
 
 **R1** — <One requirement per failed check, in the form "A span named X MUST be created
 in <surface> for step Y, as a child of Z" or "The root span MUST carry X as a string
-with one of: a, b, c, set on every terminal path".>
+with one of: a, b, c, set on every terminal path". End each with the questions it
+answers: (answers Q1, Q2).>
 
 **Rn** — No personal data, card data, token or raw provider payload in any span name,
 operation or attribute.
@@ -89,7 +96,8 @@ start the root span, start a child span, set an attribute, mark an error status,
 
 ## 7. Acceptance criteria
 
-Each is a Trace Explorer query that works with no setup.
+One per question in §1, in the same order, each a query that works in Explore with no
+setup. The examples below are the usual ones; replace them with the user’s questions.
 
 **A1** — Completion: group the span that carries the outcome by `checkout.outcome`;
 every completed run has exactly one value.

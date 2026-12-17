@@ -96,7 +96,10 @@ each step.
 
 Present the candidates as a table — name, one-line consequence if it breaks, steps,
 evidence count, confidence — plus a short list of things you considered and rejected,
-with the reason. Do not write files yet.
+with the reason. With the Sentry MCP, add what Sentry shows today for each one: the
+failure rate of its entry route and its open issues with affected users (the light
+baseline in [`references/journeys/baseline.md`](references/journeys/baseline.md)). Do
+not write files yet.
 
 ## Step 3 — The user chooses
 
@@ -111,6 +114,13 @@ Ask the user to choose up to three journeys and give each an impact level:
 Three is a working limit, not a rule: each spec becomes one focused change, and more can
 follow once the first lands.
 If the user wants more, do more.
+
+Then ask what the team wants to be able to answer about each chosen journey, offering
+the starter questions in
+[`references/journeys/questions.md`](references/journeys/questions.md) and asking them
+to rank the ones they pick.
+The questions decide what goes in the spec: a value or segment attribute nobody asked
+about stays out.
 
 For each chosen journey, confirm with the user:
 
@@ -145,6 +155,13 @@ key, multi-page linking) and how to evaluate each one.
 - **Without it:** read the code for existing spans and attributes, and say in the spec
   that the current state comes from the code, not from what Sentry received.
 
+Then build the full baseline for each chosen journey, following
+[`references/journeys/baseline.md`](references/journeys/baseline.md): volume, failure
+rate and latency for the steps automatic instrumentation already records, issues in the
+journey’s code, and the sample rate — ending with what that data cannot answer, mapped
+to the user’s questions.
+Show it to the user; it is the before.
+
 For journeys with logs or metrics, also check what already arrives: `search_logs` and
 `search_metrics` for the journey’s names, so an existing log line or counter is extended
 rather than duplicated.
@@ -156,8 +173,15 @@ The result is, per check, present or missing — with the span name or attribute
 Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 [`references/journeys/spec-format.md`](references/journeys/spec-format.md).
 
-- Only failed checks become requirements.
+- Only failed checks become requirements, and each requirement names the questions it
+  answers (`answers Q2, Q5`). The start and terminal spans, the outcome and the safety
+  rules are the only requirements without one.
   Present items are listed as present and protected.
+- The acceptance criteria are one query per question, in the user’s order.
+- Write the brief, `.agents/journeys/<journey_id>-BRIEF.md`, as the questions reference
+  describes: the baseline as “Today”, the questions with their queries as “After this
+  ships”, and what is not covered.
+  It is for the people who asked, so no code.
 - Check every attribute key and enumerated value against the scrubbed strings in the
   journey model (`password`, `auth`, `token`, …) before writing the spec: Sentry
   replaces those values with `[Filtered]`, and nothing fails until someone looks.
@@ -180,7 +204,7 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
   codes, owners from `CODEOWNERS` or the context file, acceptance queries ordered by the
   goals the user stated.
 
-Show the user the requirements list and the open questions before finishing.
+Show the user the brief, the requirements list and the open questions before finishing.
 
 ## Step 6 — Implement (when the user asks)
 
@@ -210,7 +234,9 @@ and **Save As** turns any of them into a saved query, a dashboard widget or a mo
 Offer to save them for the user; create nothing in their Sentry organization without a
 yes. For an alert on the journey’s failure rate, hand over to `sentry-create-alert` with
 the owner from the context file.
-Update the journey’s status in `.agents/journeys/CONTEXT.md` (verified, with the date).
+Update the journey’s status in `.agents/journeys/CONTEXT.md` and in its brief (verified,
+with the date). Once real data has arrived, offer to re-run the baseline queries for an
+after, next to the before in the brief.
 
 ## If `ce` is installed
 
@@ -222,8 +248,10 @@ template. If `ce --version` works in the shell, read
 
 ## What “done” looks like
 
-The user chose the journeys, set their impact and decided the signals.
-Each has a spec in `.agents/journeys/` whose requirements are only what is missing, with
+The user chose the journeys, set their impact, named the questions they want answered
+and decided the signals.
+Each has a brief showing what Sentry shows today and which query answers each question,
+and a spec whose requirements are only what is missing, each traced to a question, with
 open questions listed rather than guessed, and `.agents/journeys/CONTEXT.md` records the
 goals, decisions and status for the next run.
 If the user asked for implementation: the requirements are implemented, and a run of the
