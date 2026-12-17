@@ -43,9 +43,9 @@ and tell them to add that path to `.gitignore`.
 - <journey>: <team or CODEOWNERS entry> — for alert routing
 
 ## Journeys
-| Journey | Impact (set by) | Spec | Status |
-| --- | --- | --- | --- |
-| <id> | <Critical, set by user on date> | .agents/journeys/<id>-SPEC.md | <specced / implemented / verified on date> |
+| Journey | Impact (set by) | Spec | Dashboard | Status |
+| --- | --- | --- | --- | --- |
+| <id> | <Critical, set by user on date> | .agents/journeys/<id>-SPEC.md | <URL or none> | <specced / implemented / verified on date> |
 ```
 
 ## Where context comes from

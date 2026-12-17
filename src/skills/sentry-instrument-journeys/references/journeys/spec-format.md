@@ -108,7 +108,7 @@ step’s.
 **A3** — Failure reasons: filter `checkout.outcome:failed`, group by
 `checkout.failure_reason`.
 
-**A4** — Value at risk: `sum(checkout.value)` for failed runs, when the journey has a
+**A4** — Value at risk: `sum(tags[checkout.value,number])` for failed runs, when the journey has a
 value.
 
 **A5** — Failures in Issues: one issue per coded `checkout.failure_reason` for `failed`

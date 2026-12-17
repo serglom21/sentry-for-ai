@@ -9,8 +9,8 @@ that says what they will be able to answer and how.
 For each chosen journey, ask the user what they want to be able to answer once it ships,
 and offer the starter set below so they can pick instead of inventing.
 Ask once, for all chosen journeys together.
-If an SE or an earlier run recorded questions in `.agents/journeys/CONTEXT.md`, start from
-those.
+If an SE or an earlier run recorded questions in `.agents/journeys/CONTEXT.md`, start
+from those.
 
 Starter questions — adapt the wording to the journey and keep the user’s own phrasing
 when they give it:
@@ -33,19 +33,19 @@ which one.
 ## From questions to requirements
 
 - **Every requirement traces to a question.** The spec writes it next to the requirement
-  (`answers Q2, Q5`).
-  The exceptions are the ones every journey needs to be measurable at all: the start and
-  terminal spans and the outcome (checks J1, J2, J6), and the safety rules (no personal
-  data, scrub-safe names).
-- **No question, no requirement.** If nobody asked for a value or a segment, leave it out
-  and list it in the brief as available later.
+  (`answers Q2, Q5`). The exceptions are the ones every journey needs to be measurable
+  at all: the start and terminal spans and the outcome (checks J1, J2, J6), and the
+  safety rules (no personal data, scrub-safe names).
+- **No question, no requirement.** If nobody asked for a value or a segment, leave it
+  out and list it in the brief as available later.
   A smaller spec the team asked for beats a complete one they did not.
 - **Each question gets a query.** The spec’s acceptance criteria are one query per
   question, in the order the user ranked them, using the journey’s names and the project
   and environment from the context file.
 - **A question the signals cannot answer is said plainly.** “How many never finish” over
-  several requests needs the run ID on both ends; “exact counts at a 10% sample rate” needs
-  metrics. If the needed signal was declined, say what the answer will and will not be.
+  several requests needs the run ID on both ends; “exact counts at a 10% sample rate”
+  needs metrics. If the needed signal was declined, say what the answer will and will not
+  be.
 
 ## The brief
 
@@ -57,6 +57,7 @@ one page, no code.
 # <Journey name>: what you can answer
 
 Impact: <level, set by user> · Owner: <team> · Signals: <spans, errors, logs, metrics>
+Dashboard: <URL, if created in Step 8>
 
 ## Today
 <The baseline: what Sentry already shows for this journey and what it cannot tell you.

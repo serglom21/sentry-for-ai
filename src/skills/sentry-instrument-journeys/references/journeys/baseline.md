@@ -1,7 +1,7 @@
 # Baseline: what Sentry shows today
 
-Before anything changes, show the team what their own data already says about the journey,
-and what it cannot say.
+Before anything changes, show the team what their own data already says about the
+journey, and what it cannot say.
 It makes the case for the work with their numbers, gives a before to compare with after,
 and often finds a live problem worth fixing first.
 
@@ -12,9 +12,9 @@ code alone, saying so.
 
 Map each step you cited to what automatic instrumentation already records:
 
-- server routes and handlers: `search_traces` with `span.op:http.server is_transaction:true`,
-  grouped by `transaction`, and match the journey’s routes (`POST /signup`,
-  `/callback`);
+- server routes and handlers: `search_traces` with
+  `span.op:http.server is_transaction:true`, grouped by `transaction`, and match the
+  journey’s routes (`POST /signup`, `/callback`);
 - browser pages: page-load and navigation transactions for the journey’s pages;
 - background jobs and queue consumers: their transaction names, if the SDK instruments
   them.
@@ -43,22 +43,22 @@ not in the results, it is not in the baseline.
 
 End with what the data cannot answer, mapped to the user’s questions:
 
-> Sentry shows `POST /signup` with 41,200 requests and a 1.2% failure rate over the last 30
-> days (sample rate 20%), and two open issues in `signup.go` affecting 310 users. It cannot
-> tell you why a sign-up failed in business terms, which users never confirmed their email,
-> or whether SSO sign-ups fail more than email ones (Q2, Q7, Q5).
+> Sentry shows `POST /signup` with 41,200 requests and a 1.2% failure rate over the last
+> 30 days (sample rate 20%), and two open issues in `signup.go` affecting 310 users.
+> It cannot tell you why a sign-up failed in business terms, which users never confirmed
+> their email, or whether SSO sign-ups fail more than email ones (Q2, Q7, Q5).
 
 The numbers in that example are illustrative; use only what the queries return.
 
 ## How the baseline is used
 
 - **A light version in the candidates table** (Step 2): for each candidate, the failure
-  rate of its entry route and its open issues with affected users. A journey with live
-  issues may be worth doing first. It never sets the impact level, and candidates are
-  still not ordered by traffic.
+  rate of its entry route and its open issues with affected users.
+  A journey with live issues may be worth doing first.
+  It never sets the impact level, and candidates are still not ordered by traffic.
 - **The full baseline for the chosen journeys** (Step 4).
 - **Written to the brief** under “Today”, as the before.
-- **Live problems are surfaced, not fixed here.** If an issue in the journey affects many
-  users, say so and offer to hand it to `sentry-debug-issue`; instrumentation continues
-  either way.
+- **Live problems are surfaced, not fixed here.** If an issue in the journey affects
+  many users, say so and offer to hand it to `sentry-debug-issue`; instrumentation
+  continues either way.
 - **Re-run after the journey ships**, with the same queries, for the after.

@@ -1,6 +1,6 @@
 ---
 name: sentry-instrument-journeys
-description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and instrument them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives, then write a spec or implement it. Use when asked to track a user flow, funnel, business process or critical journey, or to see where users drop off or fail.
+description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and instrument them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with optional dashboards, saved queries and monitors built from the result. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives, then write a spec or implement it. Use when asked to track a user flow, funnel, business process or critical journey, or to see where users drop off or fail.
 license: Apache-2.0
 ---
 # Sentry Instrument Journeys
@@ -25,7 +25,7 @@ The journey model, the discovery method, the checks and the spec format are in
 - Access to the application’s code.
   Everything here runs in your session; the code is not sent anywhere else.
 - The Sentry MCP server, connected and authenticated, for Step 4 (what Sentry already
-  receives) and Step 7 (verification).
+  receives), Step 7 (verification) and Step 8 (dashboards).
   Without it the skill still works from the code alone; say so where it matters.
   If it isn’t connected, use your knowledge of the harness you’re running in to suggest
   the appropriate way to authenticate the Sentry MCP.
@@ -229,14 +229,26 @@ moved (`search_metrics`), and a failed run produced one issue for its coded reas
 Exercise one failing path as well as the happy one: most requirements live there.
 Report what arrived and what did not.
 
-The spec’s acceptance criteria are the queries to keep: they work in Explore as written,
-and **Save As** turns any of them into a saved query, a dashboard widget or a monitor.
-Offer to save them for the user; create nothing in their Sentry organization without a
-yes. For an alert on the journey’s failure rate, hand over to `sentry-create-alert` with
-the owner from the context file.
+The spec’s acceptance criteria are the queries to keep; Step 8 turns them into a
+dashboard, saved queries and monitors if the user wants them.
 Update the journey’s status in `.agents/journeys/CONTEXT.md` and in its brief (verified,
 with the date). Once real data has arrived, offer to re-run the baseline queries for an
 after, next to the before in the brief.
+
+## Step 8 — Dashboards, saved queries and monitors (optional)
+
+Offer to leave the team something they open every day, built from what you instrumented
+and the existing data that helps: a dashboard per journey with one widget per question
+the user asked, a saved Explore query per question, and monitors handed to
+`sentry-create-alert` with thresholds from the baseline and the owner for routing.
+Follow [`references/journeys/dashboards.md`](references/journeys/dashboards.md).
+
+These are created in the customer’s Sentry organization: check for an existing journey
+dashboard first, show exactly what will be created, and create nothing without a yes.
+A dashboard can be created as soon as the change is merged (widgets fill in after
+deploy); a baseline-only dashboard of the journey’s routes and issues can be offered
+earlier, after Step 4, and extended later.
+Record the dashboard URL in the brief and the context file.
 
 ## If `ce` is installed
 
@@ -256,3 +268,5 @@ open questions listed rather than guessed, and `.agents/journeys/CONTEXT.md` rec
 goals, decisions and status for the next run.
 If the user asked for implementation: the requirements are implemented, and a run of the
 journey shows its spans and outcome in Sentry.
+If the user wanted a dashboard, it exists, answers their questions in their order, and
+is linked from the brief.
