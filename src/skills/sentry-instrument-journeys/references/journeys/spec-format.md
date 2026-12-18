@@ -170,8 +170,10 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
 <The plan from [`dashboards.md`](dashboards.md): the dashboard (title, project, environment,
 period, one line per widget with the question it answers), one saved Explore query per
 question, and the monitors (what to watch, a starting threshold from the baseline, the
-owner). The skill creates only the dashboard, and only when the user asks; the team creates
-the saved queries and monitors. Omit the section if the user does not want one.>
+owner). Name the dashboard file, `.agents/journeys/<journey_id>-DASHBOARD.json`, which
+holds the dashboard in the form the Sentry MCP takes. The skill creates only the
+dashboard, and only when the user asks; the team creates the saved queries and monitors.
+Omit the section, and the file, if the user does not want one.>
 ````
 
 ## Notes
