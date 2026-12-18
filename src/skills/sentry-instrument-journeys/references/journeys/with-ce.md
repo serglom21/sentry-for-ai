@@ -55,6 +55,6 @@ exact calls.
 ce report
 ```
 
-Then continue with Step 6 of the skill.
+Then hand over the spec (Step 6 of the skill).
 If a `ce` command fails, say so and continue with the skill’s own steps; do not work
 around the failure.

@@ -50,14 +50,14 @@ which one.
 ## The brief
 
 Write `.agents/journeys/<journey_id>-BRIEF.md` next to the spec.
-It is for the people who asked the questions, not the agent that implements the spec:
+It is for the people who asked the questions, not whoever implements the spec:
 one page, no code.
 
 ```markdown
 # <Journey name>: what you can answer
 
 Impact: <level, set by user> · Owner: <team> · Signals: <spans, errors, logs, metrics>
-Dashboard: <URL, if created in Step 8>
+Dashboard: <planned in spec §10, or none>
 
 ## Today
 <The baseline: what Sentry already shows for this journey and what it cannot tell you.
@@ -73,7 +73,7 @@ See baseline.md. Numbers come from Sentry queries, with the period and query.>
 later (a value attribute, metrics) if someone asks.>
 
 ## Status
-<specced / implemented / verified on date>
+<specced on date; the team updates this when they ship>
 ```
 
 Show the user the brief together with the spec’s requirements: it is the version most

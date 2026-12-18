@@ -1,33 +1,31 @@
-# Dashboards, saved queries and monitors
+# Dashboard, saved queries and monitors: the plan
 
-Turn the journey’s questions into things the team opens every day: a dashboard per
+Turn the journey’s questions into things the team could open every day: a dashboard per
 journey, a saved query per question, and monitors on what matters.
-All three are optional and are created in the customer’s Sentry organization, so each one
-needs a yes from the user after they have seen exactly what will be created.
+This skill only plans them.
+The plan is section 10 of the spec, and the skill creates nothing in the customer’s Sentry
+organization; the team creates it, from the plan, when they want to.
 
 ## When
 
-- **After Step 6 or 7.** Widgets can group by an attribute that has no data yet, so a
-  dashboard can be created as soon as the instrumentation is merged; its journey widgets
-  fill in once the change is deployed. Say so in the header widget.
-- **Before anything ships, only for existing data.** A dashboard of the baseline (the
-  journey’s routes and issues) is useful on day one; offer it after Step 4 if the user
-  wants something now, then extend it later rather than creating a second one.
+- **With the spec.** Write the plan in the same pass as the spec, in the user’s question
+  order. Widgets that group by an attribute with no data yet are fine in a plan; say they
+  fill in once the instrumentation is deployed.
+- **From existing data.** A plan for a baseline-only dashboard (the journey’s routes and
+  issues) can come from Step 4’s data; the team extends it when the instrumentation
+  ships.
 
-## Before creating
+## Before writing the plan
 
-1. `find_dashboards` with the journey’s name. If a dashboard for this journey exists,
-   propose adding to it with `update_dashboard` instead of creating another. Never change
-   or remove widgets the user did not ask about, on a dashboard you did not create.
-2. Show the plan: title, project, environment, default period, and one line per widget
-   (title, what it shows, which question it answers). Wait for a yes.
-3. Create with `create_dashboard`, `intent: "permanent"`, scoped with `projectSlugs` and
-   `environments` (not with project filters inside widget queries).
-   Fetch the dashboard API page (`get_doc` with
-   `/api/dashboards/create-a-new-dashboard-for-an-organization/`) for field rules the
-   first time in a session.
-4. After a timeout or error, run `find_dashboards` before retrying: it may already exist.
-5. Report the URL, and record it in `.agents/journeys/CONTEXT.md` and in the brief.
+1. `find_dashboards` (read-only) with the journey’s name. If a dashboard for this journey
+   exists, plan additions to it instead of a second dashboard, and say which widgets are
+   new.
+2. Write the plan: title, project, environment, default period, and one line per widget
+   (title, what it shows, which question it answers).
+   Scope the dashboard with its project and environment filters, not with filters inside
+   widget queries.
+3. Say that it is a plan: the team creates it with their own access, in the Sentry UI, the
+   CLI or their own MCP client.
 
 ## What goes on it
 
@@ -70,8 +68,9 @@ Notes:
   aggregates and in filters alike (`sum(tags[order.total,number])`,
   `has:tags[order.total,number]`); without it, Sentry looks for a string attribute and
   the query fails with “unknown attribute”. String attributes use the plain key.
-- Before creating, run each widget’s query once with `search_traces` (or `search_logs`,
-  `search_metrics`) when data exists: a query that fails there will fail on the dashboard.
+- Before putting a widget in the plan, run its query once with `search_traces` (or
+  `search_logs`, `search_metrics`) when data exists: a query that fails there will fail on
+  the dashboard.
 - Check each attribute key with `search_attributes` once data exists; before that, use
   the exact keys from the spec.
 - Layout: the text widget across the top (`w: 6`), big numbers in one row, charts below.
@@ -81,14 +80,15 @@ Notes:
 
 ## Saved queries
 
-Offer one saved Explore query per question, named after it (“Sign-up: why did runs
-fail?”), with `create_explore_saved_query`: dataset `spans` (or `logs`, `metrics`), mode
-`aggregate`, the same query and grouping as the widget, scoped to the project.
-They are what the brief’s “Where to look” column links to.
+Plan one saved Explore query per question, named after it (“Sign-up: why did runs
+fail?”): dataset `spans` (or `logs`, `metrics`), mode `aggregate`, the same query and
+grouping as the widget, scoped to the project.
+Once the team creates them, they are what the brief’s “Where to look” column links to.
 
 ## Monitors
 
-Alerts belong to `sentry-create-alert`. Hand over, per journey, what that skill needs:
+Plan the monitors; the team creates them with `sentry-create-alert`.
+Write, per journey, what that skill needs:
 
 - what to watch: failed runs of the terminal span, or the failure-reason count for one
   reason, or `<journey>.runs` with outcome `failed` when metrics are on;
@@ -96,4 +96,4 @@ Alerts belong to `sentry-create-alert`. Hand over, per journey, what that skill 
   twice the daily average of the last 30 days”), never one you invented without data;
 - the owner from the context file, for routing.
 
-The user confirms the threshold and the routing in that skill.
+The team confirms the threshold and the routing in that skill.

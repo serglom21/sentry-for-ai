@@ -58,9 +58,9 @@ and tell them to add that path to `.gitignore`.
 - <journey>: <team or CODEOWNERS entry> — for alert routing
 
 ## Journeys
-| Journey | Impact (set by) | Spec | Dashboard | Status |
-| --- | --- | --- | --- | --- |
-| <id> | <Critical, set by user on date> | .agents/journeys/<id>-SPEC.md | <URL or none> | <specced / implemented / verified on date> |
+| Journey | Impact (set by) | Spec | Status |
+| --- | --- | --- | --- |
+| <id> | <Critical, set by user on date> | .agents/journeys/<id>-SPEC.md | <specced on date; the team updates it when they ship> |
 ```
 
 ## Where context comes from
@@ -109,7 +109,7 @@ it):
 | Naming conventions | Attribute names follow the team’s style, still scrub-safe and journey-prefixed |
 | Logger and metrics libraries | How logs are wired; whether a metric would double-count |
 | Error codes | Failure-reason values reuse them (mapped when scrubbed) |
-| Owners | Named in the spec, and passed to `sentry-create-alert` for routing |
+| Owners | Named in the spec and in its monitor plan, for routing |
 | Existing monitors and dashboards | Extended rather than duplicated |
 | Recent issues in the journey | Shown as evidence when the user chooses; never sets impact |
 | Constraints | Excluded fields, region, and the PII requirement in the spec |

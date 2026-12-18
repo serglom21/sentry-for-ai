@@ -206,8 +206,9 @@ what they want:
   → the **`sentry-instrument`** skill.
 - **Set up Sentry properly** (recommended defaults across several signals).
   → the **`sentry-instrument`** skill.
-- **Track a business journey** — follow sign-up, checkout or another key flow from start
-  to finish, with how each run ended and why it failed.
+- **Plan business-journey tracking** — specify how to follow sign-up, checkout or another
+  key flow from start to finish, with how each run ends and why it fails (a spec for
+  your engineers; the skill implements nothing).
   → the **`sentry-instrument-journeys`** skill.
 - **Fix or investigate an issue** — work a known error or hunt one down: find it, pull
   its context, root-cause with Seer, and ship the fix.
