@@ -57,7 +57,7 @@ one page, no code.
 # <Journey name>: what you can answer
 
 Impact: <level, set by user> · Owner: <team> · Signals: <spans, errors, logs, metrics>
-Dashboard: <planned in spec §10, or none>
+Dashboard: <URL if created in Step 6, or planned in spec §10>
 
 ## Today
 <The baseline: what Sentry already shows for this journey and what it cannot tell you.

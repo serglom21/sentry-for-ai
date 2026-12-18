@@ -2,9 +2,9 @@
 
 Turn the journey’s questions into things the team could open every day: a dashboard per
 journey, a saved query per question, and monitors on what matters.
-This skill only plans them.
-The plan is section 10 of the spec, and the skill creates nothing in the customer’s Sentry
-organization; the team creates it, from the plan, when they want to.
+The plan is section 10 of the spec.
+The skill creates only the dashboard, and only when the user asks (Step 6); saved queries
+and monitors stay in the plan for the team to create.
 
 ## When
 
@@ -24,8 +24,23 @@ organization; the team creates it, from the plan, when they want to.
    (title, what it shows, which question it answers).
    Scope the dashboard with its project and environment filters, not with filters inside
    widget queries.
-3. Say that it is a plan: the team creates it with their own access, in the Sentry UI, the
-   CLI or their own MCP client.
+3. Say that it is a plan until the user asks for the dashboard; the team can also create it
+   with their own access, in the Sentry UI, the CLI or their own MCP client.
+
+## Creating the dashboard (only when the user asks)
+
+It needs write access to dashboards; if the MCP does not have it, say so and leave the plan.
+
+1. If a dashboard for this journey exists, propose `update_dashboard` for the widgets this
+   skill planned. Never change or remove widgets the user did not ask about, on a
+   dashboard you did not create.
+2. Show exactly what will be created (the plan from section 10) and wait for a yes.
+3. Create it with `create_dashboard`, `intent: "permanent"`, scoped with `projectSlugs` and
+   `environments`. Fetch the dashboard API page (`get_doc` with
+   `/api/dashboards/create-a-new-dashboard-for-an-organization/`) for field rules the
+   first time in a session.
+4. After a timeout or error, run `find_dashboards` before retrying: it may already exist.
+5. Report the URL, and record it in `.agents/journeys/CONTEXT.md` and in the brief.
 
 ## What goes on it
 
@@ -80,14 +95,15 @@ Notes:
 
 ## Saved queries
 
-Plan one saved Explore query per question, named after it (“Sign-up: why did runs
+Plan one saved Explore query per question (the skill does not create them), named after it (“Sign-up: why did runs
 fail?”): dataset `spans` (or `logs`, `metrics`), mode `aggregate`, the same query and
 grouping as the widget, scoped to the project.
 Once the team creates them, they are what the brief’s “Where to look” column links to.
 
 ## Monitors
 
-Plan the monitors; the team creates them with `sentry-create-alert`.
+Plan the monitors; the skill does not create them. The team creates them with
+`sentry-create-alert`.
 Write, per journey, what that skill needs:
 
 - what to watch: failed runs of the terminal span, or the failure-reason count for one

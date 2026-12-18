@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# sentry-instrument-journeys stops at the spec: it never changes application code,
-# runs the application, or creates or changes anything in Sentry. This guard fails if
-# its instructions start to name a tool or step that does.
+# sentry-instrument-journeys stops at the spec: it never changes application code or
+# runs the application, and the only thing it may create in Sentry is the journey
+# dashboard, when the user asks. This guard fails if its instructions start to name a
+# tool or step that does more.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 skill="$root/src/skills/sentry-instrument-journeys"
 
-# Sentry MCP tools that write. The skill may read (search_*, find_*, get_*) but not these.
-writes='create_dashboard|update_dashboard|delete_dashboard|create_explore_saved_query|update_explore_saved_query|create_alert_rule|update_alert_rule|create_metric_monitor|create_monitor|create_uptime_monitor|create_project|update_project|create_dsn|update_issue|add_issue_note'
+# Sentry MCP tools that write. The skill may read (search_*, find_*, get_*) and may use
+# create_dashboard and update_dashboard (Step 6), but not these.
+writes='delete_dashboard|create_explore_saved_query|update_explore_saved_query|create_alert_rule|update_alert_rule|create_metric_monitor|create_monitor|create_uptime_monitor|create_project|update_project|create_dsn|update_issue|add_issue_note'
 
 fail=0
 
