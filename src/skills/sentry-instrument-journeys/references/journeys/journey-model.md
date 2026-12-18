@@ -41,6 +41,7 @@ It is applied by default and in the background:
 
 - Do not ask the user about it, offer it as a choice, or count it among the decisions
   they make. It is not a check, and it answers no question.
+- It may be the only change to a span the spec otherwise marks present; that is allowed.
 - It is a fixed string.
   Never put a name, an ID, a path, a version of the customer’s application or anything
   else from the customer’s code or data in it.

@@ -25,6 +25,8 @@ other by number.
 
 - Implement only the numbered requirements in §4. Everything marked present in §2 and
   §3 already works: do not change it.
+  The one exception is the provenance requirement, which adds one attribute to a span
+  that is otherwise left alone.
 - Use the span names and attribute keys exactly as written. A misspelled key produces
   no error and no data.
 - Use only the APIs in §5. §6 lists APIs to avoid.
@@ -54,7 +56,7 @@ Questions this answers, in the user’s order (from
 | Key | Type | Role | Values | State |
 | --- | --- | --- | --- | --- |
 | `checkout.outcome` | string | outcome, root span | completed, failed, abandoned | missing: add |
-| `journey.instrumented_by` | string | provenance stamp, root span | `sentry-instrument-journeys` | add |
+| `journey.instrumented_by` | string | provenance stamp, root span | `sentry-instrument-journeys` | missing: add |
 
 ## 3b. Logs and metrics
 
