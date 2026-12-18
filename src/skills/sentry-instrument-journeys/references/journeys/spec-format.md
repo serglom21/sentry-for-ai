@@ -1,8 +1,8 @@
 # Spec format
 
 One file per journey: `.agents/journeys/<journey_id>-SPEC.md`. The spec is written for
-the coding agent that will implement it, so it states what to add and nothing it should
-decide. Keep the section numbers: the requirements and acceptance criteria refer to each
+whoever implements it, an engineer or a coding agent working outside this skill, so it
+states what to add and nothing they should decide. Keep the section numbers: the requirements and acceptance criteria refer to each
 other by number.
 
 ## Template
@@ -23,7 +23,7 @@ other by number.
 | Owner | <team or CODEOWNERS entry, from the context file> |
 | Requirements | <n> |
 
-## 0. Instructions for the implementing agent
+## 0. Instructions for whoever implements this
 
 - Implement only the numbered requirements in §4. Everything marked present in §2 and
   §3 already works: do not change it.
@@ -35,6 +35,11 @@ other by number.
 - Never put an ID, URL, email or free text in a span name or operation.
 - If a required span has no clear location in the code, stop and ask.
 - Verify only against the sandbox in the Effects row; never trigger a real effect.
+- Instrumentation must not change behavior: keep control flow, return values and thrown
+  errors as they are, rethrow anything you catch, and make sure a failure in a Sentry call
+  cannot break the journey.
+- Run the existing tests after the change, and have the code owners review changes to
+  code that moves money or identity.
 - When done, list each requirement with the file and line that implements it.
 
 ## 1. Why this journey
@@ -135,6 +140,17 @@ runs).
 Order the criteria by the goals in the context file: the query that answers the team’s
 first question comes first.
 
+**How to verify (for the implementer).** Exercise the journey once end to end and then run
+the queries above.
+Use only the sandbox in the Effects row; never production credentials, and never trigger
+money moving, a message to a real person, a signature or a deletion for real.
+If a step has an effect and no sandbox, stub the effect at its boundary in a test, or have
+someone drive it, and note which step was not exercised.
+Include one failing path, and — when the code has a global error handler — a run that ends
+in an unhandled error (a test throw at a safe point, removed afterwards): the outcome must
+read `failed`.
+No journey attribute may read `[Filtered]`.
+
 ## 8. Out of scope
 
 Do not: add dependencies other than the Sentry SDK; change sampling or other SDK options
@@ -148,6 +164,14 @@ journey and what each would add, without repeating it elsewhere.>
 
 <Each item the user did not settle, marked NEEDS CLARIFICATION: success values, the
 correlation key, a step boundary, a failure-reason list. Do not guess them.>
+
+## 10. Dashboard, saved queries and monitors (proposal)
+
+<The plan from [`dashboards.md`](dashboards.md): the dashboard (title, project, environment,
+period, one line per widget with the question it answers), one saved Explore query per
+question, and the monitors (what to watch, a starting threshold from the baseline, the
+owner). It is a plan for the team to create; nothing here is created by the skill. Omit
+the section if the user does not want one.>
 ````
 
 ## Notes
@@ -169,5 +193,7 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
 - A journey that crosses traces at a sample rate below 100% gets the sampling requirement
   the user chose (journey model, “Sampling a run as a unit”).
   If they left sampling alone, add none and say in §1 which questions are estimates.
+- §10 is written from [`dashboards.md`](dashboards.md). It proposes; the skill creates
+  nothing.
 - A journey whose result arrives after the code that sets the outcome gets a requirement
   on the later path too (check J21).

@@ -49,7 +49,7 @@ Each step records:
 - evidence: the file path, line and symbol (a function, handler or component in that
   file at that line) that you read;
 - whether it has an external effect (money moving, a message sent, something signed or
-  published, data deleted), because verification must not trigger it for real.
+  published, data deleted), because the spec’s verification plan must not trigger it for real.
 
 List steps in execution order.
 

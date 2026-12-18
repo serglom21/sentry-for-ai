@@ -132,7 +132,7 @@ To build any target locally, run `src/plugins/<agent>/build.sh <output-dir>`
 
 | Skill | What it does |
 | --- | --- |
-| `sentry-instrument-journeys` | Find an application’s key business journeys (sign-up, checkout, provisioning) and instrument them end to end, with an outcome, failure reason and value. Writes a spec per journey, then implements it on request |
+| `sentry-instrument-journeys` | Find an application’s key business journeys (sign-up, checkout, provisioning) and specify how to instrument them end to end, with an outcome, failure reason and value. Writes a spec per journey and stops there: it never changes code, runs the app or creates anything in Sentry |
 | `sentry-otel-exporter-setup` | Configure OTel Collector with the Sentry exporter for multi-project routing |
 | `sentry-create-alert` | Create alerts via the Sentry workflow engine API |
 | `sentry-snapshots-cocoa` | Set up Sentry Snapshots for Apple/Cocoa projects |

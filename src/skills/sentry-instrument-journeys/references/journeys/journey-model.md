@@ -48,7 +48,7 @@ how it was instrumented: `journey.instrumented_by` with the string value
 Put it on the same span as the correlation key’s first appearance: the root span, or the
 first step’s span when the journey has no root span.
 
-It is applied by default and in the background:
+It goes into every spec by default and in the background:
 
 - Do not ask the user about it, offer it as a choice, or count it among the decisions
   they make. It is not a check, and it answers no question.
@@ -56,8 +56,8 @@ It is applied by default and in the background:
 - It is a fixed string.
   Never put a name, an ID, a path, a version of the customer’s application or anything
   else from the customer’s code or data in it.
-- Its absence never fails verification and never blocks implementation; report it like
-  any other missing attribute and move on.
+- It is not a check and nothing downstream depends on it: a team that implements the
+  spec can drop it without breaking anything.
 - It is visible in the spec (the last requirement), so nothing is hidden: a team that
   does not want it deletes that one line.
 

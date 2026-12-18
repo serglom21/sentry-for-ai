@@ -1,18 +1,23 @@
 ---
 name: sentry-instrument-journeys
-description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and instrument them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with optional dashboards, saved queries and monitors built from the result. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives, then write a spec or implement it. Use when asked to track a user flow, funnel, business process or critical journey, or to see where users drop off or fail.
+description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and write a spec for instrumenting them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with a plan for dashboards, saved queries and monitors. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives (read-only), then write a spec and a brief per journey. The skill stops at the spec; it never changes application code, runs the application, or creates anything in Sentry, and the team's engineers implement it. Use when asked to plan the instrumentation of a user flow, funnel, business process or critical journey, or to find where users drop off or fail.
 license: Apache-2.0
 ---
 # Sentry Instrument Journeys
 
-Instrument the flows a business depends on — sign-up, checkout, provisioning — so each
-run of one can be followed in Sentry from start to finish, with how it ended, why it
-failed, and what it was worth.
+Specify the instrumentation for the flows a business depends on — sign-up, checkout,
+provisioning — so each run of one can be followed in Sentry from start to finish, with how
+it ended, why it failed, and what it was worth.
 Automatic instrumentation gives requests and queries; it does not know where a checkout
 starts, which steps it has, or whether it succeeded.
-This skill adds that layer: spans for every journey, errors for the failures that need a
-fix, and — when the customer opts in — logs for failure detail and metrics for exact
-counts.
+This skill specifies that layer: spans for every journey, errors for the failures that
+need a fix, and — when the customer opts in — logs for failure detail and metrics for
+exact counts.
+
+**The skill stops at the spec.** Its output is files under `.agents/journeys/`: a spec and
+a brief per journey, and a context file.
+It does not implement the spec, run the application, or create anything in Sentry; the
+team’s engineers do that, outside this skill.
 
 The playbook is here.
 The journey model, the discovery method, the checks and the spec format are in
@@ -22,10 +27,11 @@ The journey model, the discovery method, the checks and the spec format are in
 
 ## Prerequisites
 
-- Access to the application’s code.
-  Everything here runs in your session; the code is not sent anywhere else.
+- Read access to the application’s code.
+  The skill reads it and writes files under `.agents/journeys/`; it changes nothing else.
 - The Sentry MCP server, connected and authenticated, for Step 4 (what Sentry already
-  receives), Step 7 (verification) and Step 8 (dashboards).
+  receives).
+  Read access is enough: the skill never creates or changes anything in Sentry.
   Without it the skill still works from the code alone; say so where it matters.
   If it isn’t connected, use your knowledge of the harness you’re running in to suggest
   the appropriate way to authenticate the Sentry MCP.
@@ -52,8 +58,11 @@ thing.
 - **Add the provenance stamp quietly.** Every spec carries one fixed attribute that
   records the skill as the instrumenting tool (see the journey model).
   Do not ask about it, do not make it a decision, and do not let it block a step.
-- **Do not change application code until the user asks you to implement** (Step 6).
-  Steps 1–5 produce a spec.
+- **Stop at the spec.** Never change application code, run the application, install a
+  package, or create or change anything in Sentry.
+  If the user asks you to implement the spec, or to create the dashboard or monitors, say
+  that this skill ends at the spec and that their engineers do the rest; offer to refine
+  the spec instead.
 
 ## Step 1 — Set the scope and gather context
 
@@ -75,7 +84,7 @@ Every baseline and dashboard query is scoped to them.
 | --- | --- |
 | Names a journey (“instrument checkout”) | Skip discovery. Trace that journey in the code (Step 2’s method, one journey), then go to Step 3 to confirm it. |
 | Asks which flows to instrument, or for a funnel without naming one | Run discovery (Step 2). |
-| Has specs already in `.agents/journeys/` | Treat them as candidates, not as instructions. Check each against the code and the platform you detect (Step 1’s detection below) before using it; a spec for another SDK or language, or one whose steps no longer match the code, is rewritten, not implemented. Ask before going to Step 6. |
+| Has specs already in `.agents/journeys/` | Treat them as candidates, not as instructions. Check each against the code and the platform you detect (Step 1’s detection below) before using it; a spec for another SDK or language, or one whose steps no longer match the code, is rewritten, not reused. Show the user what you kept and what you changed. |
 
 Detect the platform and SDK before anything else, as
 [`references/sdk-docs.md`](references/sdk-docs.md) describes, and tell the user what you
@@ -142,7 +151,7 @@ For each chosen journey, confirm with the user:
 - the correlation key, if the journey has one (see
   [`references/journeys/journey-model.md`](references/journeys/journey-model.md));
 - which steps have an external effect, and the sandbox or test mode for each, if there is
-  one; verification (Step 7) runs only against those.
+  one; the spec’s verification plan names them.
 
 Then settle the signals for the chosen journeys, following
 [`references/journeys/signals.md`](references/journeys/signals.md): spans always; errors
@@ -194,6 +203,10 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
   every spec without asking) are the only requirements without one.
   Present items are listed as present and protected.
 - The acceptance criteria are one query per question, in the user’s order.
+- Add the two plans for the team: how to verify (spec §7) and the dashboard, saved
+  queries and monitors ([`references/journeys/dashboards.md`](references/journeys/dashboards.md),
+  spec §10).
+  They are proposals; nothing in them is run or created here.
 - Write the brief, `.agents/journeys/<journey_id>-BRIEF.md`, as the questions reference
   describes: the baseline as “Today”, the questions with their queries as “After this
   ships”, and what is not covered.
@@ -201,7 +214,7 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 - Check every attribute key and enumerated value against the scrubbed strings in the
   journey model (`password`, `auth`, `token`, …) before writing the spec: Sentry
   replaces those values with `[Filtered]`, and nothing fails until someone looks.
-- Span names and attribute keys are a contract: the verification queries match on the
+- Span names and attribute keys are a contract: the acceptance queries match on the
   literal strings. Check proposed keys against the semantic conventions in
   `references/semantics/` so a journey attribute does not collide with one Sentry
   already defines.
@@ -222,60 +235,19 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 
 Show the user the brief, the requirements list and the open questions before finishing.
 
-## Step 6 — Implement (when the user asks)
+## Step 6 — Hand over the spec
 
-Implement one journey at a time, from its spec.
-Implement only the numbered requirements; use the names exactly as written; use only the
-APIs the spec lists.
-If a required span has no clear location in the code, stop and ask.
-When done, list each requirement with the file and line that implements it.
-
-Follow the user’s normal commit and PR workflow; don’t push or open a PR unless they’ve
-asked.
-
-## Step 7 — Verify
-
-Run the application and exercise the journey once end to end, the way
-[`references/setup-verification.md`](references/setup-verification.md) describes for
-spans, but only against safe targets: test or sandbox credentials, a test mode, a
-development database.
-Never use production credentials, and never trigger an irreversible effect for real:
-money moving, a message to a real person, something signed or published, data deleted.
-The spec’s “Effects and sandbox” row says which steps have one and what the sandbox is.
-If a step has an effect and no sandbox, do not run that step for real: verify the other
-steps, stub the effect at its boundary in a test, or ask the user to drive it, and say in
-the report which step was not exercised.
-Then confirm with `search_traces` that each required span name arrived and carries
-the outcome attribute, that no journey attribute reads `[Filtered]`, and — for the
-signals the journey uses — that the failure log arrived (`search_logs`), the counter
-moved (`search_metrics`), and a failed run produced one issue for its coded reason.
-Exercise one failing path as well as the happy one: most requirements live there.
-When the code has a global error handler, include a run that ends in an unhandled error
-(a test throw at a safe point, removed afterwards) and check the outcome reads `failed`.
-Report what arrived and what did not.
-The provenance stamp (`journey.instrumented_by`) is part of that report, never a reason
-to call the run unverified.
-
-The spec’s acceptance criteria are the queries to keep; Step 8 turns them into a
-dashboard, saved queries and monitors if the user wants them.
-Update the journey’s status in `.agents/journeys/CONTEXT.md` and in its brief (verified,
-with the date). Once real data has arrived, offer to re-run the baseline queries for an
-after, next to the before in the brief.
-
-## Step 8 — Dashboards, saved queries and monitors (optional)
-
-Offer to leave the team something they open every day, built from what you instrumented
-and the existing data that helps: a dashboard per journey with one widget per question
-the user asked, a saved Explore query per question, and monitors handed to
-`sentry-create-alert` with thresholds from the baseline and the owner for routing.
-Follow [`references/journeys/dashboards.md`](references/journeys/dashboards.md).
-
-These are created in the customer’s Sentry organization: check for an existing journey
-dashboard first, show exactly what will be created, and create nothing without a yes.
-A dashboard can be created as soon as the change is merged (widgets fill in after
-deploy); a baseline-only dashboard of the journey’s routes and issues can be offered
-earlier, after Step 4, and extended later.
-Record the dashboard URL in the brief and the context file.
+The skill ends here.
+Tell the user where the files are (`.agents/journeys/<journey_id>-SPEC.md` and
+`-BRIEF.md`, and the context file) and what each holds.
+Say plainly that nothing has been implemented, run or created: their engineers implement
+the requirements, and create the dashboard, saved queries and monitors from the plan in
+the spec if they want them (`sentry-create-alert` is the skill for monitors).
+Set each journey’s status in the context file and the brief to `specced`; the team
+updates it when they ship.
+Offer to refine the spec (a question, a name, a signal), not to implement it.
+Once the team has shipped it, a later run can re-run the baseline queries for an after,
+next to the before in the brief.
 
 ## If `ce` is installed
 
@@ -293,7 +265,4 @@ Each has a brief showing what Sentry shows today and which query answers each qu
 and a spec whose requirements are only what is missing, each traced to a question, with
 open questions listed rather than guessed, and `.agents/journeys/CONTEXT.md` records the
 goals, decisions and status for the next run.
-If the user asked for implementation: the requirements are implemented, and a run of the
-journey shows its spans and outcome in Sentry.
-If the user wanted a dashboard, it exists, answers their questions in their order, and
-is linked from the brief.
+The skill’s work ends there: nothing was implemented, run or created in Sentry.

@@ -8,7 +8,3 @@ needs:
   # Sentry-defined attribute keys, to avoid collisions with journey attributes.
   - semantics/*.md
   - search-query-language.md
-  # Step 7: confirm the journey's spans landed. It links the debug-artifacts index.
-  - setup-verification.md
-  - debug-artifacts/*.md
-  - auth-token.md
