@@ -18,6 +18,8 @@ other by number.
 | Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
 | Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
 | Signals | Spans, errors<, logs><, metrics> — <who confirmed logs and metrics, and when> |
+| Sampling | <trace sample rate; how runs are sampled: by run, journey traces at 100%, or unchanged> |
+| Effects and sandbox | <steps with an external effect and the sandbox or test mode for each, or “none: do not run for real”> |
 | Owner | <team or CODEOWNERS entry, from the context file> |
 | Requirements | <n> |
 
@@ -32,6 +34,7 @@ other by number.
 - Use only the APIs in §5. §6 lists APIs to avoid.
 - Never put an ID, URL, email or free text in a span name or operation.
 - If a required span has no clear location in the code, stop and ask.
+- Verify only against the sandbox in the Effects row; never trigger a real effect.
 - When done, list each requirement with the file and line that implements it.
 
 ## 1. Why this journey
@@ -163,3 +166,8 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
 - Logs, metrics and errors follow [`signals.md`](signals.md); their §5 calls come from
   the platform’s logs and metrics pages, routed through the logger the code already
   uses.
+- A journey that crosses traces at a sample rate below 100% gets the sampling requirement
+  the user chose (journey model, “Sampling a run as a unit”).
+  If they left sampling alone, add none and say in §1 which questions are estimates.
+- A journey whose result arrives after the code that sets the outcome gets a requirement
+  on the later path too (check J21).

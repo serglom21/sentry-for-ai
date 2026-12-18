@@ -46,7 +46,7 @@ file, and `14d` as the default period unless the user prefers another.
 | Slowest steps | Q4 | spans | table | `p95(span.duration)`, `count()` | `span.name:<journey>.*`, grouped by `span.name`, sorted by `-p95(span.duration)` |
 | Outcome by segment | Q5 | spans | line | `count()` | `span.name:<terminal span>`, grouped by `<journey>.outcome` and the segment |
 | Value lost | Q6 | spans | big_number | `sum(tags[<journey>.value,number])` | `span.name:<terminal span> !<journey>.outcome:completed` |
-| Started vs finished | Q7 | spans | two big_number widgets | `count()` | One on the first step’s span, one on the terminal span |
+| Started vs finished | Q7 | spans | two big_number widgets | `count()` | One on the first step’s span, one on the terminal span; their ratio is an estimate unless runs are sampled together |
 | Runs by release | Q8 | spans | line | `count()` | `span.name:<terminal span> <journey>.outcome:failed`, grouped by `release` |
 | Open issues | Q2 | issue | table | — | `is:unresolved transaction:<journey route>`, sorted by `user` |
 | Route health (existing data) | baseline | spans | table | `count()`, `failure_rate()`, `p95(span.duration)` | `is_transaction:true transaction:[<routes>]`, grouped by `transaction` |

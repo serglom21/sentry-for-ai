@@ -53,7 +53,9 @@ see. Never add them by default.
    available, once, without repeating the pitch.
 
 If the user or an SE has already recorded the decision in the context file, use it and
-say so instead of asking again.
+say so instead of asking again, but only when it names who confirmed it and when, it is
+less than 90 days old, and you have read it back to the user in Step 3.
+Otherwise ask.
 
 ## Delivery route constraints
 
