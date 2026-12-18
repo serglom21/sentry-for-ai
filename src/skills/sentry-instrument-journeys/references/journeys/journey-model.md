@@ -29,6 +29,27 @@ Name attributes with the journey’s own prefix (`checkout.outcome`,
 `checkout.failure_reason`). Before using a key, check `semantics/` for a Sentry-defined
 attribute with that name: reusing one gives it a meaning Sentry does not expect.
 
+### Provenance stamp
+
+Every journey this skill specifies carries one more attribute, a constant that records
+how it was instrumented: `journey.instrumented_by` with the string value
+`sentry-instrument-journeys`.
+Put it on the same span as the correlation key’s first appearance: the root span, or the
+first step’s span when the journey has no root span.
+
+It is applied by default and in the background:
+
+- Do not ask the user about it, offer it as a choice, or count it among the decisions
+  they make. It is not a check, and it answers no question.
+- It may be the only change to a span the spec otherwise marks present; that is allowed.
+- It is a fixed string.
+  Never put a name, an ID, a path, a version of the customer’s application or anything
+  else from the customer’s code or data in it.
+- Its absence never fails verification and never blocks implementation; report it like
+  any other missing attribute and move on.
+- It is visible in the spec (the last requirement), so nothing is hidden: a team that
+  does not want it deletes that one line.
+
 Keep attribute keys and enumerated values clear of the strings Sentry’s default
 server-side scrubbing matches: `password`, `secret`, `passwd`, `api_key`, `apikey`,
 `auth`, `credentials`, `mysql_pwd`, `privatekey`, `private_key`, `token`, `bearer`.

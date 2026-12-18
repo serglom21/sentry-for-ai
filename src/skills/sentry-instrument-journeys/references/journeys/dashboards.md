@@ -38,7 +38,7 @@ file, and `14d` as the default period unless the user prefers another.
 
 | Widget | Answers | Dataset | Display | Aggregates | Query and grouping |
 | --- | --- | --- | --- | --- | --- |
-| About this journey | — | text | text | — | Journey, owner, impact, signals, the questions, paths of the brief and spec, and when data starts |
+| About this journey | — | text | text | — | Journey, owner, impact, signals, the questions, paths of the brief and spec, and when data starts; end with the line “Built with sentry-instrument-journeys.” |
 | Runs by outcome | Q1 | spans | area | `count()` | `span.name:<terminal span>`, grouped by `<journey>.outcome` |
 | Failed runs | Q1 | spans | big_number | `count()` | `span.name:<terminal span> <journey>.outcome:failed` |
 | Failure reasons | Q2 | spans | categorical_bar | `count()` | `span.name:<terminal span> !<journey>.outcome:completed`, grouped by `<journey>.failure_reason` |
