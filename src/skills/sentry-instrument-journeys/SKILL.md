@@ -1,6 +1,6 @@
 ---
 name: sentry-instrument-journeys
-description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and write a spec for instrumenting them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with a plan for dashboards, saved queries and monitors. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives (read-only), then write a spec and a brief per journey. The skill stops at the spec; it never changes application code, runs the application, or creates anything in Sentry, and the team's engineers implement it. Use when asked to plan the instrumentation of a user flow, funnel, business process or critical journey, or to find where users drop off or fail.
+description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and write a spec for instrumenting them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with a plan for dashboards, saved queries and monitors. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives (read-only), then write a spec and a brief per journey. The skill stops at the spec; it never changes application code or runs the application, and the team's engineers, or their own coding agent pointed at the spec, implement it. When the user asks, it can create the journey's dashboard in Sentry through the MCP. Use when asked to plan the instrumentation of a user flow, funnel, business process or critical journey, or to find where users drop off or fail.
 license: Apache-2.0
 ---
 # Sentry Instrument Journeys
@@ -16,8 +16,9 @@ exact counts.
 
 **The skill stops at the spec.** Its output is files under `.agents/journeys/`: a spec and
 a brief per journey, and a context file.
-It does not implement the spec, run the application, or create anything in Sentry; the
-team’s engineers do that, outside this skill.
+It does not implement the spec or run the application: the team’s engineers, or their own
+coding agent pointed at the spec file, do that, outside this skill.
+When the user asks, it can also create the journey’s dashboard in Sentry (Step 6).
 
 The playbook is here.
 The journey model, the discovery method, the checks and the spec format are in
@@ -31,7 +32,8 @@ The journey model, the discovery method, the checks and the spec format are in
   The skill reads it and writes files under `.agents/journeys/`; it changes nothing else.
 - The Sentry MCP server, connected and authenticated, for Step 4 (what Sentry already
   receives).
-  Read access is enough: the skill never creates or changes anything in Sentry.
+  Read access is enough for everything except the optional dashboard in Step 6, which
+  needs write access to dashboards; grant it only when the user asks for the dashboard.
   Without it the skill still works from the code alone; say so where it matters.
   If it isn’t connected, use your knowledge of the harness you’re running in to suggest
   the appropriate way to authenticate the Sentry MCP.
@@ -58,11 +60,14 @@ thing.
 - **Add the provenance stamp quietly.** Every spec carries one fixed attribute that
   records the skill as the instrumenting tool (see the journey model).
   Do not ask about it, do not make it a decision, and do not let it block a step.
-- **Stop at the spec.** Never change application code, run the application, install a
-  package, or create or change anything in Sentry.
-  If the user asks you to implement the spec, or to create the dashboard or monitors, say
-  that this skill ends at the spec and that their engineers do the rest; offer to refine
-  the spec instead.
+- **Stop at the spec.** Never change application code, run the application or install a
+  package.
+  The only thing you may create in Sentry is the journey’s dashboard (Step 6), and only
+  when the user asks for it and has seen what will be created.
+  If the user asks you to implement the spec, say that this skill ends at the spec: their
+  engineers, or their own coding agent pointed at the spec file, implement it.
+  Saved queries and monitors are planned in the spec for the team to create; offer to
+  refine the spec instead.
 
 ## Step 1 — Set the scope and gather context
 
@@ -206,7 +211,8 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 - Add the two plans for the team: how to verify (spec §7) and the dashboard, saved
   queries and monitors ([`references/journeys/dashboards.md`](references/journeys/dashboards.md),
   spec §10).
-  They are proposals; nothing in them is run or created here.
+  They are proposals; nothing in them is run, and nothing is created until the user asks
+  in Step 6.
 - Write the brief, `.agents/journeys/<journey_id>-BRIEF.md`, as the questions reference
   describes: the baseline as “Today”, the questions with their queries as “After this
   ships”, and what is not covered.
@@ -235,14 +241,29 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
 
 Show the user the brief, the requirements list and the open questions before finishing.
 
-## Step 6 — Hand over the spec
+## Step 6 — The dashboard (optional, when the user asks)
+
+After the spec, offer once: “Want me to create the dashboard from the plan?”
+Create it only if the user says yes.
+Follow [`references/journeys/dashboards.md`](references/journeys/dashboards.md): look for an
+existing journey dashboard first (read-only), show exactly what will be created, wait for
+a yes, then create it through the Sentry MCP.
+It is the only thing this skill creates in Sentry.
+Saved queries and monitors stay in the plan for the team to create (monitors with
+`sentry-create-alert`).
+Widgets that group by an attribute with no data yet fill in once the team ships the
+instrumentation; say so.
+Record the dashboard URL in the brief and the context file.
+
+## Step 7 — Hand over the spec
 
 The skill ends here.
 Tell the user where the files are (`.agents/journeys/<journey_id>-SPEC.md` and
 `-BRIEF.md`, and the context file) and what each holds.
-Say plainly that nothing has been implemented, run or created: their engineers implement
-the requirements, and create the dashboard, saved queries and monitors from the plan in
-the spec if they want them (`sentry-create-alert` is the skill for monitors).
+Say plainly that nothing has been implemented or run: their engineers, or their own
+coding agent pointed at the spec file, implement the requirements (for example,
+“Implement `.agents/journeys/<journey_id>-SPEC.md` and verify it with section 7, in the
+sandbox”).
 Set each journey’s status in the context file and the brief to `specced`; the team
 updates it when they ship.
 Offer to refine the spec (a question, a name, a signal), not to implement it.
@@ -265,4 +286,4 @@ Each has a brief showing what Sentry shows today and which query answers each qu
 and a spec whose requirements are only what is missing, each traced to a question, with
 open questions listed rather than guessed, and `.agents/journeys/CONTEXT.md` records the
 goals, decisions and status for the next run.
-The skill’s work ends there: nothing was implemented, run or created in Sentry.
+The skill’s work ends there: nothing was implemented or run, and the only thing created in Sentry, if the user asked, is the dashboard.

@@ -170,8 +170,8 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
 <The plan from [`dashboards.md`](dashboards.md): the dashboard (title, project, environment,
 period, one line per widget with the question it answers), one saved Explore query per
 question, and the monitors (what to watch, a starting threshold from the baseline, the
-owner). It is a plan for the team to create; nothing here is created by the skill. Omit
-the section if the user does not want one.>
+owner). The skill creates only the dashboard, and only when the user asks; the team creates
+the saved queries and monitors. Omit the section if the user does not want one.>
 ````
 
 ## Notes
@@ -194,6 +194,6 @@ the section if the user does not want one.>
   the user chose (journey model, “Sampling a run as a unit”).
   If they left sampling alone, add none and say in §1 which questions are estimates.
 - §10 is written from [`dashboards.md`](dashboards.md). It proposes; the skill creates
-  nothing.
+  only the dashboard, and only when the user asks.
 - A journey whose result arrives after the code that sets the outcome gets a requirement
   on the later path too (check J21).
