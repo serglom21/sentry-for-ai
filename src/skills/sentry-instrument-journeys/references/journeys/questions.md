@@ -19,11 +19,11 @@ when they give it:
 | --- | --- | --- |
 | Q1 | How many runs completed, failed or were rejected, per day? | Outcome on the terminal span; a runs counter if metrics are on |
 | Q2 | Why did they fail? | Coded failure reason; errors for `failed` runs |
-| Q3 | Where do runs stop? | A span per step, and the run ID across requests or pages |
+| Q3 | Where do runs stop? | A span per step, and the run ID across requests or pages; across traces, runs sampled together or step counts read as estimates |
 | Q4 | Which step is slow? | Step spans (timing comes with them) |
 | Q5 | Is it worse for some users? (plan, platform, region, method) | A segment attribute with the dimension they name |
 | Q6 | What did failures cost? | A numeric value attribute; a value distribution if metrics are on |
-| Q7 | How many never finish? | The run ID on first and terminal steps; abandonment measured by query |
+| Q7 | How many never finish? | The run ID on first and terminal steps; abandonment measured by query; across traces, runs sampled together |
 | Q8 | Did a release make it worse? | The release set on every event: the SDK’s `release` option, or for OpenTelemetry the resource attribute Sentry maps to it (check the OTLP docs) |
 
 Add the team’s own questions as Q9 onward.

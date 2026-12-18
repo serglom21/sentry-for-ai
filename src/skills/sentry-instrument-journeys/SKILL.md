@@ -65,6 +65,11 @@ Then gather what is missing as
 repository, from Sentry through the MCP, and one question to the user about goals and
 constraints. Everything after this step uses it: which candidates you lead with, the
 names you propose, the signals you offer, the owners in the spec.
+Settle the Sentry organization, the project that runs each journey and the production
+environment name before any query: take them from the context file, or find them with the
+MCP (`find_organizations`, `find_projects`) and ask the user once when more than one
+project could run the journey.
+Every baseline and dashboard query is scoped to them.
 
 | The user… | Do |
 | --- | --- |
@@ -106,6 +111,10 @@ not write files yet.
 
 ## Step 3 — The user chooses
 
+Start by reading back what the context file records as decisions about signals or data
+constraints, with who decided and when (see the context reference).
+Anything without a name or a date, or older than 90 days, is asked again.
+
 Ask the user to choose up to three journeys and give each an impact level:
 
 | Level | Meaning |
@@ -131,7 +140,9 @@ For each chosen journey, confirm with the user:
 - the outcome values (for example `completed`, `failed`, `abandoned`) and which of them
   count as success;
 - the correlation key, if the journey has one (see
-  [`references/journeys/journey-model.md`](references/journeys/journey-model.md)).
+  [`references/journeys/journey-model.md`](references/journeys/journey-model.md));
+- which steps have an external effect, and the sandbox or test mode for each, if there is
+  one; verification (Step 7) runs only against those.
 
 Then settle the signals for the chosen journeys, following
 [`references/journeys/signals.md`](references/journeys/signals.md): spans always; errors
@@ -148,7 +159,8 @@ If they don’t know, leave the item open; the spec lists it under open question
 
 Read [`references/journeys/checks.md`](references/journeys/checks.md).
 It lists the checks (root span, each step, outcome, failure reason, value, correlation
-key, multi-page linking) and how to evaluate each one.
+key, multi-page linking, run sampling, outcome at the true end) and how to evaluate each
+one.
 
 - **With the Sentry MCP:** use `search_traces` for the span names and operations in the
   last 30 days, and `search_attributes` (dataset `spans`) for attributes — once without
@@ -225,12 +237,21 @@ asked.
 
 Run the application and exercise the journey once end to end, the way
 [`references/setup-verification.md`](references/setup-verification.md) describes for
-spans.
+spans, but only against safe targets: test or sandbox credentials, a test mode, a
+development database.
+Never use production credentials, and never trigger an irreversible effect for real:
+money moving, a message to a real person, something signed or published, data deleted.
+The spec’s “Effects and sandbox” row says which steps have one and what the sandbox is.
+If a step has an effect and no sandbox, do not run that step for real: verify the other
+steps, stub the effect at its boundary in a test, or ask the user to drive it, and say in
+the report which step was not exercised.
 Then confirm with `search_traces` that each required span name arrived and carries
 the outcome attribute, that no journey attribute reads `[Filtered]`, and — for the
 signals the journey uses — that the failure log arrived (`search_logs`), the counter
 moved (`search_metrics`), and a failed run produced one issue for its coded reason.
 Exercise one failing path as well as the happy one: most requirements live there.
+When the code has a global error handler, include a run that ends in an unhandled error
+(a test throw at a safe point, removed afterwards) and check the outcome reads `failed`.
 Report what arrived and what did not.
 The provenance stamp (`journey.instrumented_by`) is part of that report, never a reason
 to call the run unverified.

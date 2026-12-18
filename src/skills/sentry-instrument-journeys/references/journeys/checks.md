@@ -41,11 +41,26 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 | J17 | Failures reach Issues | A `failed` outcome captures an error tagged and fingerprinted with the coded failure reason (not for `rejected`) | Important |
 | J18 | Failure logs | When logs are opted in: one log per non-success terminal outcome, with the run ID, step and coded reason, through the existing logger | Normal |
 | J19 | Journey metrics | When metrics are opted in: a counter per terminal outcome (and value and duration distributions where they apply), with no ID attributes | Normal |
+| J20 | Run sampling | A journey that crosses traces has its runs sampled together (by run, or journey traces at 100%), or the trace sample rate is 100% | Important |
+| J21 | Outcome at the true end | The outcome is set where the business result is decided, not at a hand-off, and every way a run can end, including an unhandled error, sets one | Critical |
 
 A missing middle step (J4) is worse than a missing last one: its time and drop-off are
 counted against the step before it.
 Name drift (J5) produces no error and no data, and the fix is a rename, not new code —
 report it separately from missing.
+
+J20 is a decision for the user, not a missing line of code: show the sample rate and the
+options in the journey model (“Sampling a run as a unit”), and record the choice.
+Without one, the brief says that per-run questions (Q3, Q7) are answered as ratios of
+counts only.
+
+J21 fails when the result arrives later than the code that sets the outcome: a webhook, a
+confirmation, a chain, a job.
+The hand-off then needs its own non-terminal value (for example `submitted`) and a
+requirement on the later path that sets the terminal one; if that path is not observable,
+the spec says which value will be reported instead.
+It also fails when an unhandled error ends a run with no outcome: the top-level error
+path (a `finally` or the framework’s error hook) sets `failed`.
 
 J18 and J19 apply only to the signals settled in Step 3 (see
 [`signals.md`](signals.md)); when a signal was declined, the check is not run and not

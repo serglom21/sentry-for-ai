@@ -47,7 +47,9 @@ Each step records:
 - an ID (`payment`), a one-line description, and the surface it runs on (browser,
   backend, worker, mobile);
 - evidence: the file path, line and symbol (a function, handler or component in that
-  file at that line) that you read.
+  file at that line) that you read;
+- whether it has an external effect (money moving, a message sent, something signed or
+  published, data deleted), because verification must not trigger it for real.
 
 List steps in execution order.
 
@@ -56,6 +58,11 @@ validation, expired or invalid state in a callback, authentication middleware.
 They are often the most common way a journey fails, and they are easy to miss because
 the handler you traced never runs.
 Record where each is decided, so the spec can say where the failure gets recorded.
+
+Also record where the true end of the run is decided.
+It is often later than the handler you traced: a webhook, a confirmation, a background
+job.
+The outcome belongs there (see the journey model, “Where the outcome is set”).
 
 ## 4. Filter
 
