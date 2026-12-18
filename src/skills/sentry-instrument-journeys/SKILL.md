@@ -213,6 +213,11 @@ Write one file per journey to `.agents/journeys/<journey_id>-SPEC.md`, following
   spec §10).
   They are proposals; nothing in them is run, and nothing is created until the user asks
   in Step 6.
+- When the plan has a dashboard, also write it as the exact request the MCP takes:
+  `.agents/journeys/<journey_id>-DASHBOARD.json`, in the format in
+  [`references/journeys/dashboards.md`](references/journeys/dashboards.md).
+  Spec §10 is the summary; the JSON is the source of truth for Step 6 and for later
+  changes.
 - Write the brief, `.agents/journeys/<journey_id>-BRIEF.md`, as the questions reference
   describes: the baseline as “Today”, the questions with their queries as “After this
   ships”, and what is not covered.
@@ -246,20 +251,24 @@ Show the user the brief, the requirements list and the open questions before fin
 After the spec, offer once: “Want me to create the dashboard from the plan?”
 Create it only if the user says yes.
 Follow [`references/journeys/dashboards.md`](references/journeys/dashboards.md): look for an
-existing journey dashboard first (read-only), show exactly what will be created, wait for
-a yes, then create it through the Sentry MCP.
+existing journey dashboard first (read-only), show the saved
+`.agents/journeys/<journey_id>-DASHBOARD.json` as exactly what will be created, wait for a
+yes, then create it from that file through the Sentry MCP, so what is in Sentry is what is
+on disk.
 It is the only thing this skill creates in Sentry.
 Saved queries and monitors stay in the plan for the team to create (monitors with
 `sentry-create-alert`).
 Widgets that group by an attribute with no data yet fill in once the team ships the
 instrumentation; say so.
-Record the dashboard URL in the brief and the context file.
+Record the dashboard URL in the brief and the context file, and in the JSON file
+(`status`, `dashboard_url`).
+A later change goes into the JSON first, then to Sentry with `update_dashboard`.
 
 ## Step 7 — Hand over the spec
 
 The skill ends here.
 Tell the user where the files are (`.agents/journeys/<journey_id>-SPEC.md` and
-`-BRIEF.md`, and the context file) and what each holds.
+`-BRIEF.md`, `-DASHBOARD.json` and the context file) and what each holds.
 Say plainly that nothing has been implemented or run: their engineers, or their own
 coding agent pointed at the spec file, implement the requirements (for example,
 “Implement `.agents/journeys/<journey_id>-SPEC.md` and verify it with section 7, in the

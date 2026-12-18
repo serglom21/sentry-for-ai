@@ -27,6 +27,60 @@ and monitors stay in the plan for the team to create.
 3. Say that it is a plan until the user asks for the dashboard; the team can also create it
    with their own access, in the Sentry UI, the CLI or their own MCP client.
 
+## The dashboard file
+
+Write the dashboard as `.agents/journeys/<journey_id>-DASHBOARD.json` in the same pass as
+the spec, whether or not the user will ask for it in Sentry.
+It is the plan in a form that can be created as it stands, and it stays next to the spec
+so that later changes (a new widget, a renamed attribute, a different period) are made in
+the file first and reviewed like any other change.
+Any tool that can create a dashboard can use it, not only this skill.
+
+```json
+{
+  "journey": "<journey_id>",
+  "spec": "<journey_id>-SPEC.md",
+  "status": "planned",
+  "dashboard_url": null,
+  "unresolved": ["organizationSlug", "projectSlugs", "environments"],
+  "dashboard": {
+    "title": "<Journey name> journey",
+    "intent": "permanent",
+    "period": "14d",
+    "environments": [],
+    "projectSlugs": [],
+    "widgets": [
+      {
+        "title": "Runs by outcome",
+        "displayType": "area",
+        "widgetType": "spans",
+        "description": "Q1. How many runs reach each outcome?",
+        "aggregates": ["count()"],
+        "query": "span.name:<terminal span>",
+        "groupBy": ["<journey>.outcome"],
+        "layout": { "x": 0, "y": 1, "w": 6, "h": 3 }
+      }
+    ]
+  }
+}
+```
+
+- `dashboard` holds the arguments of `create_dashboard` and nothing else, so it is passed
+  as it is, with `organizationSlug` and `regionUrl` added at creation. Use only the
+  fields that tool accepts: `title`, `intent`, `period`, `environments`, `projectSlugs`
+  and, per widget, `title`, `displayType`, `widgetType`, `description`, `aggregates`,
+  `query`, `groupBy`, `sort`, `limit`, `layout`.
+- The rest is bookkeeping for the team and the next run: `status` is `planned`, `created`
+  or `drifted`; `dashboard_url` is null until created; `unresolved` lists what the run
+  could not know (leave `projectSlugs` and `environments` empty, never guessed; remove
+  each entry once it is filled in).
+- Each widget's `description` starts with the question it answers (`Q1.`), or says
+  `baseline` for the existing-data widgets.
+- Use only the span names and attribute keys in the spec, and the exact strings from its
+  acceptance queries.
+- Valid JSON, no comments, no secrets, no customer data: it is checked in with the spec.
+- Keep it in step with spec §10: if one changes, change the other in the same edit.
+
 ## Creating the dashboard (only when the user asks)
 
 It needs write access to dashboards; if the MCP does not have it, say so and leave the plan.
@@ -34,13 +88,24 @@ It needs write access to dashboards; if the MCP does not have it, say so and lea
 1. If a dashboard for this journey exists, propose `update_dashboard` for the widgets this
    skill planned. Never change or remove widgets the user did not ask about, on a
    dashboard you did not create.
-2. Show exactly what will be created (the plan from section 10) and wait for a yes.
-3. Create it with `create_dashboard`, `intent: "permanent"`, scoped with `projectSlugs` and
-   `environments`. Fetch the dashboard API page (`get_doc` with
+2. Show the dashboard file (`-DASHBOARD.json`) as exactly what will be created and wait
+   for a yes. Fill `projectSlugs` and `environments` from the context file first; if
+   they are unknown, ask, and write the answers back into the file.
+3. Create it with `create_dashboard`, passing the file's `dashboard` object as it is
+   (`intent: "permanent"`, scoped with `projectSlugs` and `environments`). Fetch the dashboard API page (`get_doc` with
    `/api/dashboards/create-a-new-dashboard-for-an-organization/`) for field rules the
    first time in a session.
 4. After a timeout or error, run `find_dashboards` before retrying: it may already exist.
-5. Report the URL, and record it in `.agents/journeys/CONTEXT.md` and in the brief.
+5. Report the URL, and record it in `.agents/journeys/CONTEXT.md`, in the brief and in
+   the file (`status: "created"`, `dashboard_url`).
+
+### Changing it later
+
+Edit the file first. Then read the live dashboard (`get_dashboard_details`), compare it with
+the file, and apply the difference with `update_dashboard` (add, update or remove only the
+widgets this file defines). If the live dashboard differs from the file in a way the file
+did not cause (someone edited it in Sentry), set `status` to `drifted`, tell the user what
+differs and ask which side wins; never overwrite silently.
 
 ## What goes on it
 

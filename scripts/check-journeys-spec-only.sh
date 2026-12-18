@@ -39,4 +39,10 @@ if ! grep -q 'stops at the spec' "$skill/SKILL.md"; then
     fail=1
 fi
 
+# 5. The dashboard is written to a file before anything is created from it.
+if ! grep -q 'DASHBOARD.json' "$skill/SKILL.md" "$skill/references/journeys/dashboards.md"; then
+    echo "error: the dashboard file (-DASHBOARD.json) is no longer part of the skill." >&2
+    fail=1
+fi
+
 exit "$fail"
