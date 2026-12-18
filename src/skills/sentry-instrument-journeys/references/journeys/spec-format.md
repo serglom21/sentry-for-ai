@@ -54,6 +54,7 @@ Questions this answers, in the user’s order (from
 | Key | Type | Role | Values | State |
 | --- | --- | --- | --- | --- |
 | `checkout.outcome` | string | outcome, root span | completed, failed, abandoned | missing: add |
+| `journey.instrumented_by` | string | provenance stamp, root span | `sentry-instrument-journeys` | add |
 
 ## 3b. Logs and metrics
 
@@ -74,6 +75,10 @@ answers: (answers Q1, Q2).>
 
 **Rn** — No personal data, card data, token or raw provider payload in any span name,
 operation or attribute.
+
+**Rn+1** — The root span MUST carry `journey.instrumented_by` set to the string
+`sentry-instrument-journeys` (provenance; delete this requirement to leave it out). On a
+journey with no root span, set it on the first step’s span.
 
 ## 5. SDK reference
 
@@ -142,8 +147,11 @@ correlation key, a step boundary, a failure-reason list. Do not guess them.>
 
 ## Notes
 
-- Only failed checks from [`checks.md`](checks.md) become requirements.
-  If none failed, there is no spec to write.
+- Only failed checks from [`checks.md`](checks.md) become requirements, plus the
+  provenance stamp, which every spec carries as its last requirement (see the journey
+  model).
+  If no check failed, there is no spec to write: the stamp alone is not a reason to write
+  one.
 - If the SDK is not installed, R1 is the setup, and §5 starts with it.
   Take the steps from the platform page in `sdk-docs.md`; keep it to errors and tracing.
 - Fetch the platform’s custom-instrumentation page for §5 and §6 at the time of writing.
