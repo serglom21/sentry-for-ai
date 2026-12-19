@@ -72,3 +72,9 @@ repos:
         language: system
         pass_filenames: false
         files: ^src/skills/sentry-instrument-journeys/
+      - id: check-journeys-read-only
+        name: sentry-check-journeys only reads
+        entry: scripts/check-journeys-read-only.sh
+        language: system
+        pass_filenames: false
+        files: ^src/skills/sentry-check-journeys/

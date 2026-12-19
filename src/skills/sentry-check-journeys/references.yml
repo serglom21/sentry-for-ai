@@ -1,0 +1,3 @@
+needs:
+  # The query syntax for the read-only searches in Step 3.
+  - search-query-language.md
