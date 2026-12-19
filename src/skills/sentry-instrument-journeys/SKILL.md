@@ -103,8 +103,9 @@ How spans reach Sentry decides which APIs every spec uses, so settle it before S
 | Neither | Include SDK setup in the spec, or run `sentry-instrument` (first-error scope) first? | The Sentry SDK’s span APIs |
 
 Do not add a second tracer next to an existing one.
-For OTLP export, fetch Sentry’s OTLP page (https://docs.sentry.io/concepts/otlp.md) for
-the endpoint and headers; for a Collector in between, the user can hand over to
+For OTLP export, read [`references/journeys/otlp.md`](references/journeys/otlp.md), then
+fetch Sentry’s OTLP page (https://docs.sentry.io/concepts/otlp.md) for the endpoint and
+headers; for a Collector in between, the user can hand over to
 `sentry-otel-exporter-setup`. If Sentry is not installed at all, that is not a reason to
 skip a journey.
 
