@@ -84,6 +84,11 @@ in <surface> for step Y, as a child of Z" or "The root span MUST carry X as a st
 with one of: a, b, c, set on every terminal path". End each with the questions it
 answers: (answers Q1, Q2).>
 
+**Rn** — <When a step is hidden by an SDK default (check J22), its own requirement,
+marked RISK: SDK default: the default being changed, the baseline evidence, the option
+and the integration that owns it in the SDK version in use (change that integration's
+option; do not add a second integration next to it), and the local check in §7.>
+
 **Rn** — No personal data, card data, token or raw provider payload in any span name,
 operation or attribute.
 
@@ -150,6 +155,9 @@ someone drive it, and note which step was not exercised.
 Include one failing path, and — when the code has a global error handler — a run that ends
 in an unhandled error (a test throw at a safe point, removed afterwards): the outcome must
 read `failed`.
+If a requirement overrides an SDK default (RISK: SDK default), exercise it with a real
+request locally, before and after the change, and show that the transaction now appears
+in a captured event; a typecheck and unit tests do not count.
 No journey attribute may read `[Filtered]`.
 
 ## 8. Out of scope
