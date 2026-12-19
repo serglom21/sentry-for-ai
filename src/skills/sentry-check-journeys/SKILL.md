@@ -12,7 +12,10 @@ shows it.
 
 **The skill only reads.** Its output is a report in the conversation.
 It never changes application code, creates or edits anything in Sentry, or sets up a
-schedule. If the user wants this check to repeat, they schedule it in their own tooling.
+schedule. If the user wants this check to repeat, they schedule it in their own tooling;
+when a run is unattended or recurring, follow
+[`references/unattended.md`](references/unattended.md): no questions, report what
+changed, and never treat a failure to read Sentry as a result.
 
 ## Prerequisites
 
@@ -53,8 +56,8 @@ Read `.agents/journeys/CONTEXT.md` and the specs.
 If there is more than one journey, ask which to check, or check all of them.
 Take the Sentry organization, project and production environment from the context file,
 or find them with `find_organizations` and `find_projects`. Ask the user once when the
-change shipped: a release, a deploy time or a date.
-`find_releases` can suggest candidates; confirm rather than assume.
+change shipped: a release, a deploy time or a date (an unattended run takes it from its
+prompt instead). `find_releases` can suggest candidates; confirm rather than assume.
 The window runs from then to now.
 
 ## Step 2 — List what to check
