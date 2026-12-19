@@ -99,6 +99,8 @@ It needs, in section 7:
   It uses the test setup the repo already has and boots the application’s own Sentry
   configuration; if there is none, a throwaway local script is enough, and the spec adds
   no framework.
+  [`local-check.md`](local-check.md) has the language-agnostic way to observe what the SDK
+  sends and the notes by platform.
 
 Whatever cannot be proven locally (real scanner traffic, production volume, a status the
 code cannot produce) goes in the section 7 list of what was not exercised, each with the

@@ -175,6 +175,11 @@ scrubbing, an ignore or drop list), also write:
   real Sentry configuration and routes, run on the unchanged code to see it fail, then on
   the changed code to see it pass; report both results. With no test setup, a throwaway
   local script is enough; add no framework.
+  Observe what the SDK sends by pointing its DSN at a local endpoint that accepts
+  envelopes and lists the request paths it received, with no hook in the application’s
+  configuration (see [`local-check.md`](local-check.md); write its short version here,
+  with the note for the detected platform, because the implementer may not have this
+  skill).
 
 **Not exercised locally.** One row per thing that cannot be proven before release:
 
