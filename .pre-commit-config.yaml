@@ -20,6 +20,11 @@ repos:
     rev: v0.7.3
     hooks:
       - id: flowmark
+        # flowmark 0.7.3 passes an empty backup suffix when it writes a file, and strif
+        # 3.2.0 rejects that ("Error: Empty backup_suffix"), so the hook fails on every
+        # Markdown file, even an already formatted one. Keep strif below 3.2.0 until
+        # flowmark releases a fix.
+        additional_dependencies: ['strif<3.2.0']
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
