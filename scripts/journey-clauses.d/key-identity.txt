@@ -1,0 +1,4 @@
+references/journeys/checks.md	every span that carries it gets its value from the same identifier
+references/journeys/checks.md	reading where each is assigned
+references/journeys/journey-model.md	Check that every span carrying the key gets its value from the same identifier
+references/journeys/spec-format.md	the file, line and variable it comes from

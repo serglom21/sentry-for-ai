@@ -67,6 +67,11 @@ Questions this answers, in the user’s order (from
 | `checkout.outcome` | string | outcome, root span | completed, failed, abandoned | missing: add |
 | `journey.instrumented_by` | string | provenance stamp, root span | `sentry-instrument-journeys` | missing: add |
 
+For the correlation key, the Values cell names the identifier and, for each span that
+carries it, the file, line and variable it comes from.
+If the identifier first exists after the first step, say at which step and which span
+carries it.
+
 ## 3b. Logs and metrics
 
 <Only for the signals settled in Step 3. One row per log or metric.>
