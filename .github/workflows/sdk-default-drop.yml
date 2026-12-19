@@ -1,11 +1,13 @@
-# Pins how @sentry/node decides which incoming HTTP requests become transactions, so a
-# change in the SDK's defaults is noticed here before a skill's advice goes stale.
+# Pins which incoming HTTP requests the Sentry SDKs (Node and Python) record, observed at
+# a fake ingest endpoint on localhost, so a change in an SDK's defaults is noticed here
+# before a skill's advice goes stale.
 #
 # Runs only when this check, its fixture or this workflow changes, and weekly so a new
-# SDK release is caught even when nothing here changes. The fixture pins @sentry/node
-# exactly; bumping it is the deliberate act that re-baselines the expectations.
+# SDK release is caught even when nothing here changes. The fixture pins
+# @sentry/node and sentry-sdk exactly; bumping one is the deliberate act that re-baselines
+# the expectations.
 #
-# It installs one npm package and talks to nothing: placeholder DSN, fake transport.
+# It installs those two packages and talks to nothing but 127.0.0.1.
 
 name: SDK default drop
 
