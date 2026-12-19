@@ -51,6 +51,12 @@ While you work:
 - Use span names and attribute keys exactly as written.
   A misspelled key produces no error and no data.
 - Use only the APIs in section 5 and avoid those in section 6.
+- If the spec names a correlation key, check where each span gets its value: read where
+  the variable is assigned and confirm every span uses the same identifier (a request ID
+  and a record ID are different identifiers, whatever they are called).
+  If they differ, stop and report it.
+- If a span the spec asks you to add already exists under another name, do not add a
+  second one; stop and report it.
 - Never put an ID, URL, email or free text in a span name or operation.
 - Instrumentation must not change behavior.
   Keep control flow, return values and thrown errors as they are, rethrow anything you

@@ -1,0 +1,2 @@
+references/journeys/handoff-prompt.md	confirm every span uses the same identifier
+references/journeys/handoff-prompt.md	do not add a second one
