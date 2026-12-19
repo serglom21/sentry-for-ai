@@ -48,6 +48,9 @@ and tell them to add that path to `.gitignore`.
 - Metrics: <yes / no / not decided> — <who confirmed, date, reason>
 
 ## Conventions
+
+- Repo guidance read: <paths to agent files, contributing and security notes, test and CI
+  setup; the spec follows these over its own defaults>
 - Attribute style: <snake_case / camelCase>, prefix by journey
 - Existing analytics event names to stay consistent with: <...>
 - Error codes: <where the service defines them>
