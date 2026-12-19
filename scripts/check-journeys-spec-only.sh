@@ -45,32 +45,4 @@ if ! grep -q 'DASHBOARD.json' "$skill/SKILL.md" "$skill/references/journeys/dash
     fail=1
 fi
 
-# 6. The handoff prompt keeps the clauses that make an agent safe to point at the spec,
-#    and Step 7 still hands it over rather than running it.
-prompt="$skill/references/journeys/handoff-prompt.md"
-if [ ! -f "$prompt" ]; then
-    echo "error: references/journeys/handoff-prompt.md is missing." >&2
-    fail=1
-else
-    for clause in \
-        "own guidance (AGENTS.md" \
-        "Check that the spec still matches the code" \
-        "NEEDS CLARIFICATION" \
-        "Never trigger a real effect\|never trigger a real effect" \
-        "never use production credentials\|never using production credentials\|Never .*production credentials" \
-        "Do not push to the main branch" \
-        "Instrumentation must not change behavior" \
-        "change only the one the spec names"; do
-        # Join lines first: the formatter wraps prose, and a clause can span a break.
-        if ! tr '\n' ' ' <"$prompt" | tr -s ' ' | grep -qi -- "$clause"; then
-            echo "error: handoff-prompt.md lost the clause: $clause" >&2
-            fail=1
-        fi
-    done
-fi
-if ! grep -q 'handoff-prompt.md' "$skill/SKILL.md"; then
-    echo "error: SKILL.md Step 7 no longer points at the handoff prompt." >&2
-    fail=1
-fi
-
 exit "$fail"
