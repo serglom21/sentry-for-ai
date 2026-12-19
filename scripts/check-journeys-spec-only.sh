@@ -45,4 +45,11 @@ if ! grep -q 'DASHBOARD.json' "$skill/SKILL.md" "$skill/references/journeys/dash
     fail=1
 fi
 
+# 6. J22 (SDK defaults) is still a check, since it is the rule that keeps a spec from
+#    overriding an SDK default without proof.
+if ! grep -q 'J22' "$skill/references/journeys/checks.md"; then
+    echo "error: check J22 (SDK defaults) is missing from checks.md." >&2
+    fail=1
+fi
+
 exit "$fail"
