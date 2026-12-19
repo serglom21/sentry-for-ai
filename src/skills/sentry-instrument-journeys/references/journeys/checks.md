@@ -65,14 +65,14 @@ path (a `finally` or the framework’s error hook) sets `failed`.
 
 J22 is the check for a spec that edits the SDK instead of adding spans.
 The SDK drops some traffic on its own (transactions for redirects and 401 to 403
-responses, ignored routes, health checks), and a journey step answered that way has a log
-line and no span.
+responses, ignored routes, health checks), and a journey step answered that way has a
+log line and no span.
 Before a requirement overrides a default, confirm from the SDK docs for the installed
-version which integration owns the option, and use that integration's own option instead
+version which integration owns the option, and use that integration’s own option instead
 of adding a second integration next to it: the default one stays installed and keeps
 applying its own default.
 The requirement then says, in its own words: the default being changed, the evidence
-(the baseline numbers), the owning integration and option, and "RISK: SDK default".
+(the baseline numbers), the owning integration and option, and “RISK: SDK default”.
 Its verification is a real request made locally before and after the change, with the
 transaction shown in a captured event; a typecheck and unit tests do not count, and a
 status the code cannot produce locally is reported as not exercised.
