@@ -53,7 +53,7 @@ if [ ! -f "$prompt" ]; then
     fail=1
 else
     for clause in \
-        "repository's own guidance" \
+        "own guidance (AGENTS.md" \
         "Check that the spec still matches the code" \
         "NEEDS CLARIFICATION" \
         "Never trigger a real effect\|never trigger a real effect" \
@@ -61,7 +61,8 @@ else
         "Do not push to the main branch" \
         "Instrumentation must not change behavior" \
         "change only the one the spec names"; do
-        if ! grep -qi -- "$clause" "$prompt"; then
+        # Join lines first: the formatter wraps prose, and a clause can span a break.
+        if ! tr '\n' ' ' <"$prompt" | tr -s ' ' | grep -qi -- "$clause"; then
             echo "error: handoff-prompt.md lost the clause: $clause" >&2
             fail=1
         fi
