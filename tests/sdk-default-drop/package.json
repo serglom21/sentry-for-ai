@@ -1,0 +1,8 @@
+{
+  "name": "sdk-default-drop-fixture",
+  "private": true,
+  "description": "Pins the @sentry/node behavior that J22 in sentry-instrument-journeys relies on.",
+  "dependencies": {
+    "@sentry/node": "10.52.0"
+  }
+}
