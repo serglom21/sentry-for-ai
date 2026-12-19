@@ -114,6 +114,8 @@ start the root span, start a child span, set an attribute, mark an error status,
 
 One per question in §1, in the same order, each a query that works in Explore with no
 setup. The examples below are the usual ones; replace them with the user’s questions.
+Write every span name and value exactly as the spec spells it, quoted when it contains a
+space, so a query pasted into Explore or the dashboard file matches.
 
 **A1** — Completion: group the span that carries the outcome by `checkout.outcome`;
 every completed run has exactly one value.
