@@ -1,0 +1,8 @@
+{
+  "name": "sdk-default-drop-fixture",
+  "private": true,
+  "description": "Pins how @sentry/node decides which incoming HTTP requests become transactions.",
+  "dependencies": {
+    "@sentry/node": "10.52.0"
+  }
+}
