@@ -22,7 +22,7 @@ anything.
 
 ## The prompt
 
-Copy everything between the lines.
+Copy everything below the line.
 
 * * *
 
