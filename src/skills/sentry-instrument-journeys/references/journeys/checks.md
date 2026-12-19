@@ -54,11 +54,11 @@ options in the journey model (“Sampling a run as a unit”), and record the ch
 Without one, the brief says that per-run questions (Q3, Q7) are answered as ratios of
 counts only.
 
-J21 fails when the result arrives later than the code that sets the outcome: a webhook, a
-confirmation, a chain, a job.
+J21 fails when the result arrives later than the code that sets the outcome: a webhook,
+a confirmation, a chain, a job.
 The hand-off then needs its own non-terminal value (for example `submitted`) and a
-requirement on the later path that sets the terminal one; if that path is not observable,
-the spec says which value will be reported instead.
+requirement on the later path that sets the terminal one; if that path is not
+observable, the spec says which value will be reported instead.
 It also fails when an unhandled error ends a run with no outcome: the top-level error
 path (a `finally` or the framework’s error hook) sets `failed`.
 

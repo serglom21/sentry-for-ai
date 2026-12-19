@@ -50,8 +50,8 @@ which one.
 ## The brief
 
 Write `.agents/journeys/<journey_id>-BRIEF.md` next to the spec.
-It is for the people who asked the questions, not whoever implements the spec:
-one page, no code.
+It is for the people who asked the questions, not whoever implements the spec: one page,
+no code.
 
 ```markdown
 # <Journey name>: what you can answer
