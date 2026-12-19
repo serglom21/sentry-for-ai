@@ -1,9 +1,9 @@
 # Specs for OpenTelemetry apps (OTLP)
 
 Read this when the application already traces with OpenTelemetry and the user chose to
-keep it and send to Sentry over OTLP (Step 1).
-Everything below was read from Sentry’s OTLP pages on 2026-12-19; the fetch tool served
-stored copies dated 2026-12-01 and 2026-12-04 for the traces and logs pages.
+keep it and send to Sentry over OTLP (Step 1). Everything below was read from Sentry’s
+OTLP pages on 2026-12-19; the fetch tool served stored copies dated 2026-12-01 and
+2026-12-04 for the traces and logs pages.
 The pages change, so fetch them again when writing a spec, and treat a mismatch as the
 page being right.
 
@@ -32,11 +32,11 @@ Do not fill these in from memory.
 Where a requirement depends on one, mark it NEEDS CLARIFICATION and send the implementer
 to the page for the platform:
 
-- how the OpenTelemetry resource attributes for release, environment and service name map
-  to Sentry’s fields (needed for the release requirement in `questions.md`, Q8);
+- how the OpenTelemetry resource attributes for release, environment and service name
+  map to Sentry’s fields (needed for the release requirement in `questions.md`, Q8);
 - whether Sentry’s default scrubbing of sensitive-looking key names applies to OTLP
-  attributes (it is documented for Sentry SDK data; for OTLP it is untested here, so test
-  with a span before relying on it);
+  attributes (it is documented for Sentry SDK data; for OTLP it is untested here, so
+  test with a span before relying on it);
 - how a failure is recorded so it becomes an issue, when only OpenTelemetry is in use.
 
 ## Verifying locally
