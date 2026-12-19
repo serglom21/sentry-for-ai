@@ -267,10 +267,13 @@ The skill ends here.
 Tell the user where the files are (`.agents/journeys/<journey_id>-SPEC.md` and
 `-BRIEF.md`, `-DASHBOARD.json` and the context file) and what each holds.
 Say plainly that nothing has been implemented or run: their engineers, or their own
-coding agent pointed at the spec file, implement the requirements (for example,
-“Implement `.agents/journeys/<journey_id>-SPEC.md` and verify it with section 7, in the
-sandbox”). Set each journey’s status in the context file and the brief to `specced`; the
-team updates it when they ship.
+coding agent pointed at the spec file, implement the requirements.
+For the agent case, write the prompt in
+[`references/journeys/handoff-prompt.md`](references/journeys/handoff-prompt.md) to
+`.agents/journeys/<journey_id>-HANDOFF.md` and show it: it is text for the user to copy,
+and it carries the spec’s guardrails and the cases where the agent should stop and ask.
+Set each journey’s status in the context file and the brief to `specced`; the team
+updates it when they ship.
 Offer to refine the spec (a question, a name, a signal), not to implement it.
 Once the team has shipped it, a later run can re-run the baseline queries for an after,
 next to the before in the brief.
