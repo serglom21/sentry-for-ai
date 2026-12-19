@@ -74,7 +74,7 @@ version which integration owns the option, and use that integration’s own opti
 of adding a second integration next to it: the default one stays installed and keeps
 applying its own default.
 The requirement then says, in its own words: the default being changed, the evidence
-(the baseline numbers), the owning integration and option, and "RISK: SDK default".
+(the baseline numbers), the owning integration and option, and “RISK: SDK default”.
 Its verification is the J23 check: a typecheck and unit tests do not count, and a status
 the code cannot produce locally is reported as not exercised.
 
@@ -83,8 +83,7 @@ A new span, attribute or outcome is low risk: the journey run end to end and the
 acceptance queries in section 7 are enough.
 A requirement that changes what the SDK records (an SDK default, sampling, scrubbing, an
 ignore or drop list) is high risk, because a wrong one fails silently or floods the
-quota.
-It needs, in section 7:
+quota. It needs, in section 7:
 
 - a positive check: the journey step now appears in a captured event, written as the
   behavior ("a 401 from intake produces a transaction"), not as the option to set;
@@ -98,9 +97,8 @@ It needs, in section 7:
   changed code and seen to pass, so it proves the change and not just the code.
   It uses the test setup the repo already has and boots the application’s own Sentry
   configuration; if there is none, a throwaway local script is enough, and the spec adds
-  no framework.
-  [`local-check.md`](local-check.md) has the language-agnostic way to observe what the SDK
-  sends and the notes by platform.
+  no framework. [`local-check.md`](local-check.md) has the language-agnostic way to
+  observe what the SDK sends and the notes by platform.
 
 Whatever cannot be proven locally (real scanner traffic, production volume, a status the
 code cannot produce) goes in the section 7 list of what was not exercised, each with the
