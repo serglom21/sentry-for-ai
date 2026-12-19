@@ -24,6 +24,10 @@ Collect them before reading code:
 - **Existing Sentry spans** — custom span names already in the code, and, with the MCP,
   in `search_traces`.
 
+When a candidate’s outcomes already appear as analytics events, note which events.
+The spec asks the owner whether Sentry should also record them and which is the source
+of truth for counts; it does not decide.
+
 Group what you find by vocabulary: `checkout.spec.ts`, `track("Checkout Started")` and a
 “Checkout” docs page are one candidate.
 

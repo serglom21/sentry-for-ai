@@ -52,6 +52,10 @@ and tell them to add that path to `.gitignore`.
 - Existing analytics event names to stay consistent with: <...>
 - Error codes: <where the service defines them>
 - Constraints: <data residency, PII policy, fields that must never be sent>
+- Who is measured: <everyone, or only users who consented or opted in, and where the code
+  gates it>
+- Already measured elsewhere: <analytics events or another tool that records the same
+  outcomes, and which one the team treats as the source of truth for counts>
 
 ## Owners
 - <journey>: <team or CODEOWNERS entry> — for alert routing
@@ -76,7 +80,10 @@ Gather what is cheap to read; ask only for what you cannot find.
 
 - platform, framework, tracer, logger and metrics libraries (logs route through the
   existing logger; metrics must not double-count an existing system);
-- analytics event names, so metric and attribute names read the same way;
+- analytics event names, so metric and attribute names read the same way, and whether
+  the same outcomes are already recorded there;
+- any consent or opt-in gate in front of Sentry: a transport or integration that drops
+  events unless the user agreed, which decides who the counts describe;
 - the service’s own error codes, for failure reasons;
 - `CODEOWNERS`, for who owns each journey’s code;
 - feature flags around a journey, which are a natural segment attribute.
