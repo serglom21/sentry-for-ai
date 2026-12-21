@@ -167,10 +167,39 @@ someone drive it, and note which step was not exercised.
 Include one failing path, and — when the code has a global error handler — a run that ends
 in an unhandled error (a test throw at a safe point, removed afterwards): the outcome must
 read `failed`.
-If a requirement overrides an SDK default (RISK: SDK default), exercise it with a real
-request locally, before and after the change, and show that the transaction now appears
-in a captured event; a typecheck and unit tests do not count.
 No journey attribute may read `[Filtered]`.
+Follow the repository’s own guidance for how to test and build; where it differs from
+this section, the repo wins and the difference is reported back.
+
+**Checks by risk.** For a new span, attribute or outcome, the run above and the queries
+are enough.
+For a requirement that changes what the SDK records (RISK: SDK default, sampling,
+scrubbing, an ignore or drop list), also write:
+
+- **Must appear:** <the behavior, for example "a 401 from the intake route produces a
+  transaction named like the other intake steps">.
+- **Must not appear:** <traffic that is still dropped, from the baseline: health checks,
+  static files, scanner redirects>.
+- **Volume:** <predicted change from the baseline counts (transactions per day now
+  kept) and the limit the team sets; or NEEDS CLARIFICATION when the baseline cannot
+  give it>.
+- **Test:** an automated check in the repo’s own test setup that boots the application’s
+  real Sentry configuration and routes, run on the unchanged code to see it fail, then on
+  the changed code to see it pass; report both results. With no test setup, a throwaway
+  local script is enough; add no framework.
+  Observe what the SDK sends by pointing its DSN at a local endpoint that accepts
+  envelopes and lists the request paths it received, with no hook in the application’s
+  configuration (see [`local-check.md`](local-check.md); write its short version here,
+  with the note for the detected platform, because the implementer may not have this
+  skill).
+
+**Not exercised locally.** One row per thing that cannot be proven before release:
+
+| Item | Why not locally | Look at in Sentry after release | What it would mean |
+| --- | --- | --- | --- |
+| <real scanner traffic> | <no such traffic in a sandbox> | <the query or issue to open> | <what a surprising result says and what to do> |
+
+Omit the table when everything was exercised.
 
 ## 8. Out of scope
 

@@ -52,4 +52,13 @@ if ! grep -q 'J22' "$skill/references/journeys/checks.md"; then
     fail=1
 fi
 
+# 7. J23 (checks as behavior) and J24 (the repository's own guidance first) are still
+#    checks, since they keep a spec from prescribing mechanisms the repo would not choose.
+for id in J23 J24; do
+    if ! grep -q "$id" "$skill/references/journeys/checks.md"; then
+        echo "error: check $id is missing from checks.md." >&2
+        fail=1
+    fi
+done
+
 exit "$fail"

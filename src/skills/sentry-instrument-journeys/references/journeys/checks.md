@@ -68,7 +68,9 @@ correlation key or by making the journey span its parent.
 | J19 | Journey metrics | When metrics are opted in: a counter per terminal outcome (and value and duration distributions where they apply), with no ID attributes | Normal |
 | J20 | Run sampling | A journey that crosses traces has its runs sampled together (by run, or journey traces at 100%), or the trace sample rate is 100% | Important |
 | J21 | Outcome at the true end | The outcome is set where the business result is decided, not at a hand-off, and every way a run can end, including an unhandled error, sets one | Critical |
-| J22 | SDK defaults | A requirement that changes an SDK option or default (a status-code or route drop, an ignore list, a sampler, scrubbing) names the default it changes, the evidence that it hides the journey, the option and integration that own it in the SDK version in use, and a local request that shows the change took effect | Critical |
+| J22 | SDK defaults | A requirement that changes an SDK option or default (a status-code or route drop, an ignore list, a sampler, scrubbing) names the default it changes, the evidence that it hides the journey, the option and integration that own it in the SDK version in use, and the J23 checks that show the change took effect | Critical |
+| J23 | Checks as behavior | Each requirement has a check written as what must appear and what must not, not as the option or code to use; a requirement marked RISK: SDK default, or one that touches sampling, scrubbing or an ignore list, also has an automated check that fails before the change and passes after, a check for traffic that must still be dropped, and a predicted volume change from the baseline | Critical |
+| J24 | Repo guidance first | The spec does not go against the repository’s own guidance, conventions, test setup or security rules; each conflict is an open question, not a choice | Important |
 
 A missing middle step (J4) is worse than a missing last one: its time and drop-off are
 counted against the step before it.
@@ -110,9 +112,41 @@ of adding a second integration next to it: the default one stays installed and k
 applying its own default.
 The requirement then says, in its own words: the default being changed, the evidence
 (the baseline numbers), the owning integration and option, and “RISK: SDK default”.
-Its verification is a real request made locally before and after the change, with the
-transaction shown in a captured event; a typecheck and unit tests do not count, and a
-status the code cannot produce locally is reported as not exercised.
+Its verification is the J23 check: a typecheck and unit tests do not count, and a status
+the code cannot produce locally is reported as not exercised.
+
+J23 is about how a requirement is proven, and it has two tiers.
+A new span, attribute or outcome is low risk: the journey run end to end and the
+acceptance queries in section 7 are enough.
+A requirement that changes what the SDK records (an SDK default, sampling, scrubbing, an
+ignore or drop list) is high risk, because a wrong one fails silently or floods the
+quota. It needs, in section 7:
+
+- a positive check: the journey step now appears in a captured event, written as the
+  behavior ("a 401 from intake produces a transaction"), not as the option to set;
+- a negative check for each kind of traffic that must still be dropped (health checks,
+  static files, scanner redirects), taken from the baseline, so a fix cannot turn into
+  noise;
+- a predicted change in volume, worked out from the baseline counts (transactions per
+  day that now get kept) and a limit the team sets; if the baseline cannot give the
+  number, say so and list it as an open question, never estimate it;
+- an automated test that is run on the unchanged code and seen to fail, then on the
+  changed code and seen to pass, so it proves the change and not just the code.
+  It uses the test setup the repo already has and boots the application’s own Sentry
+  configuration; if there is none, a throwaway local script is enough, and the spec adds
+  no framework. [`local-check.md`](local-check.md) has the language-agnostic way to
+  observe what the SDK sends and the notes by platform.
+
+Whatever cannot be proven locally (real scanner traffic, production volume, a status the
+code cannot produce) goes in the section 7 list of what was not exercised, each with the
+signal to look at in Sentry after release and what it would mean.
+The skill does not watch for it; the team does.
+
+J24 compares the spec with the guidance Step 1 read.
+Typical conflicts: a test framework or naming style the repo forbids, a logging or error
+path the guidance requires, a ban on a dependency or on touching a folder, a security
+rule about what may be recorded.
+The spec does not override the repo; it states the conflict and the options.
 
 J18 and J19 apply only to the signals settled in Step 3 (see
 [`signals.md`](signals.md)); when a signal was declined, the check is not run and not

@@ -60,6 +60,12 @@ thing.
 - **Add the provenance stamp quietly.** Every spec carries one fixed attribute that
   records the skill as the instrumenting tool (see the journey model).
   Do not ask about it, do not make it a decision, and do not let it block a step.
+- **The repository’s own guidance comes first.** The agent files (`AGENTS.md`,
+  `CLAUDE.md` and the like), contributing and security notes, test and CI setup and the
+  team’s conventions outrank anything in this skill about how to build or check.
+  The spec says what must be observable; how to get there, and how to test it, is the
+  repo’s way. Where a requirement would go against that guidance, do not choose: list it
+  as an open question with both sides.
 - **Stop at the spec.** Never change application code, run the application or install a
   package. The only thing you may create in Sentry is the journey’s dashboard (Step 6),
   and only when the user asks for it and has seen what will be created.
@@ -78,6 +84,10 @@ Then gather what is missing as
 repository, from Sentry through the MCP, and one question to the user about goals and
 constraints. Everything after this step uses it: which candidates you lead with, the
 names you propose, the signals you offer, the owners in the spec.
+Also read, without changing them, the repository’s own guidance for working in it: the
+agent files at the root and in the service’s folder, contributing and security notes,
+how tests are run and what CI runs, and the conventions for logging, errors and config.
+Record the paths in the context file (see `context.md`); the spec follows them.
 Settle the Sentry organization, the project that runs each journey and the production
 environment name before any query: take them from the context file, or find them with
 the MCP (`find_organizations`, `find_projects`) and ask the user once when more than one
