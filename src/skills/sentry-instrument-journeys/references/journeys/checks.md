@@ -18,13 +18,38 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
   journey’s names and attributes.
   `source` is `sentry` for SDK attributes and `user` for ones the application added.
 
+## Finding spans that already cover a step
+
+Before marking a step missing, look for a span that already measures it under a name
+that is not the journey’s. The code shows these even when Sentry is not connected, and
+with the MCP they show in the span names for the step’s route or function.
+They come from two places:
+
+- **The application’s own tracing wrapper.** Find it (a helper that starts and ends
+  spans, and often a list of span names) and search the step’s call path for calls to
+  it, including handlers that finish a unit of work (`on...`, `finish`, `complete`).
+- **Generic spans created for a whole class of calls.** A messaging or RPC layer, a
+  middleware chain or an HTTP client can name a span after the method it carries, so a
+  step that goes through one has a span without any call in its own code.
+  Read that layer for how it names spans and when it creates them (for example only when
+  a build flag or an active parent span allows it).
+
+For each span found, record its name, where it starts and ends, which outcomes it covers
+(only success, only some terminal events), whether it carries data, and what the data
+holds. A span that holds a whole object as data, instead of single values, is reported:
+it may carry personal data.
+Mark the step `present` when the span covers it, `partial: <what it does not cover>`
+when it covers some of it, and `missing` only when the call path goes through no span.
+Never add a second span for a step a generic span covers; tie the journey to it with the
+correlation key or by making the journey span its parent.
+
 ## The checks
 
 | ID | Check | Passes when | Impact |
 | --- | --- | --- | --- |
 | J1 | Start | The root span exists, or for a multi-request journey the first step’s span | Critical |
 | J2 | Terminal step | The last step’s span exists | Critical |
-| J3 | Every step | Each step’s span exists | Per step; default Normal |
+| J3 | Every step | Each step’s span exists, including one that already measures it under another name; a span that covers only some outcomes is reported as partial | Per step; default Normal |
 | J4 | No dark segment | No run of missing steps sits between two present ones | Important |
 | J5 | No name drift | No present span differs from a step name only in punctuation or word order (`checkout.payment_authorized` vs `checkout.payment.authorize`) | Normal |
 | J6 | Outcome | The outcome attribute exists, on the root span or the terminal step’s span | Critical |

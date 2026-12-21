@@ -1,0 +1,4 @@
+references/journeys/checks.md	Never add a second span for a step a generic span covers
+references/journeys/checks.md	Mark the step `present` when the span covers it
+references/journeys/checks.md	A span that holds a whole object as data, instead of single values, is reported
+references/journeys/spec-format.md	do not add a second one

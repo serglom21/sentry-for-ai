@@ -60,6 +60,10 @@ Questions this answers, in the user’s order (from
 | 1 | `checkout` | browser | start | present |
 | 2 | `checkout.payment` | backend | payment | missing: add |
 
+State is `present`, `partial: <what it does not cover>` or `missing: add`.
+A span that already covers a step under another name is listed as present with its real
+name and where it starts and ends; do not add a second one.
+
 ## 3. Attributes
 
 | Key | Type | Role | Values | State |
