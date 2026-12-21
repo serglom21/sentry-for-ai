@@ -160,8 +160,11 @@ For each chosen journey, confirm with the user:
 Then settle the signals for the chosen journeys, following
 [`references/journeys/signals.md`](references/journeys/signals.md): spans always; errors
 for `failed` outcomes; logs for failure detail; metrics for pure counts.
-Propose all of them by default, without checking quota first, and leave out only what
-the user declines.
+Choose each signal from the questions the user ranked, one signal per fact, and say in
+the spec which question it serves.
+Propose logs and metrics without checking quota first, and leave out only what the user
+declines or what the journey does not need: when spans already answer every ranked
+question, say so and why.
 
 Record their answers as given, and write them to `.agents/journeys/CONTEXT.md` (see the
 context reference for what not to store).

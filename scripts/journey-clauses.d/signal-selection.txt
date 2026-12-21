@@ -1,0 +1,9 @@
+references/journeys/signals.md	A span that exists only to count something becomes a metric
+references/journeys/signals.md	A journey that crosses traces leans on metrics
+references/journeys/signals.md	Log `failed` outcomes always
+references/journeys/signals.md	Reuse what the code already emits
+references/journeys/signals.md	When spans are enough, say so and say why
+references/journeys/signals.md	An agent-written placeholder does not make a journey Critical
+SKILL.md	say in the spec which question it serves
+SKILL.md	when spans already answer every ranked question, say so and why
+references/journeys/checks.md	and no second counter for an outcome the code already counts
