@@ -18,7 +18,7 @@ by number.
 | Current state from | <Sentry org and project, last 30 days> or <the code> |
 | Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
 | Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
-| Signals | Spans, errors<, logs><, metrics> — <who confirmed logs and metrics, and when> |
+| Signals | Spans, errors, logs, metrics — <any left out: declined by the user (who, when), or not supported on the delivery route> |
 | Sampling | <trace sample rate; how runs are sampled: by run, journey traces at 100%, or unchanged> |
 | Who is measured | <everyone, or only users who opted in, with the file and line of the gate; "not checked" if the code was not read for it> |
 | Effects and sandbox | <steps with an external effect and the sandbox or test mode for each, or “none: do not run for real”> |
@@ -147,11 +147,11 @@ value.
 **A5** — Failures in Issues: one issue per coded `checkout.failure_reason` for `failed`
 runs; none for `rejected` runs.
 
-**A6** — When logs are opted in: Explore → Logs,
+**A6** — Unless logs were declined: Explore → Logs,
 `severity:[warn,error] has:checkout.failure_reason`, grouped by
 `checkout.failure_reason`.
 
-**A7** — When metrics are opted in: Explore → Metrics, `sum` of `checkout.runs` grouped
+**A7** — Unless metrics were declined: Explore → Metrics, `sum` of `checkout.runs` grouped
 by `checkout.outcome`; completion rate as an equation (completed runs divided by all
 runs).
 

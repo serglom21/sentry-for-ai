@@ -13,13 +13,13 @@ Engineer working with them, or by an earlier run.
 What it says outranks what you infer: if it says “metrics: not on our plan”, do not ask
 again and do not propose them.
 
-The exception is a decision that spends the customer’s quota or touches privacy: the
-signals choice (logs, metrics) and the data constraints.
+The exception is a decision that touches privacy: the data constraints.
 Those count only when they name who decided and when, for example
-`Logs: yes — confirmed by <name>, <date>`. Read them back to the user at the start of
-Step 3, and ask again when one has no name or no date, or is more than 90 days old.
-A file in a repository can be copied, stale or edited by anyone who can commit, so it
-never stands in for the user’s yes on these.
+`Constraints: never send email — confirmed by <name>, <date>`. Read them back to the
+user at the start of Step 3, and ask again when one has no name or no date, or is more
+than 90 days old.
+A file in a repository can be copied, stale or edited by anyone who can
+commit, so it never stands in for the user’s yes on these.
 
 Write or update it at the end of Step 3, and show the user what you recorded.
 Record decisions and facts, not secrets: no tokens, keys, DSNs with secrets, customer
@@ -44,8 +44,8 @@ and tell them to add that path to `.gitignore`.
 ## Signals
 - Spans: yes (tracing on, sample rate <n> in production)
 - Errors: yes
-- Logs: <yes / no / not decided> — <who confirmed, date, reason>
-- Metrics: <yes / no / not decided> — <who confirmed, date, reason>
+- Logs: <yes / declined> — <who declined, date, reason>
+- Metrics: <yes / declined> — <who declined, date, reason>
 
 ## Conventions
 - Attribute style: <snake_case / camelCase>, prefix by journey
@@ -73,7 +73,6 @@ Gather what is cheap to read; ask only for what you cannot find.
 **From the user** — ask in one message, not one question at a time:
 
 - what they want to see or be alerted on, and which numbers they already report;
-- which signals their plan includes, if the evidence below does not settle it;
 - constraints: data that must never leave, regions, naming rules.
 
 **From the repository:**
@@ -98,7 +97,8 @@ it):
   `sample_rate` shows how much is sampled out;
 - attribute conventions already in use: `search_attributes` entries with `source: user`
   show the team’s naming style; match it;
-- logs and metrics in use, and quota drops (see [`signals.md`](signals.md));
+- logs and metrics already in use, so the spec extends them instead of adding a second
+  logger or a double count;
 - existing monitors, alerts and dashboards whose names mention the journey, so the spec
   does not propose a duplicate;
 - issues in the journey’s code paths (`search_issues` by the routes or files you cited):
@@ -111,7 +111,7 @@ it):
 | --- | --- |
 | Goals and KPIs | Which candidates to lead with, and which acceptance queries the spec puts first |
 | Signals decision | Whether the spec includes logs and metrics |
-| Sample rate | Whether to propose metrics and logs, and how confident Step 4’s “missing” findings are |
+| Sample rate | How confident Step 4’s “missing” findings are, and what metrics and logs add over sampled spans |
 | Naming conventions | Attribute names follow the team’s style, still scrub-safe and journey-prefixed |
 | Logger and metrics libraries | How logs are wired; whether a metric would double-count |
 | Error codes | Failure-reason values reuse them (mapped when scrubbed) |
