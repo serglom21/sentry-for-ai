@@ -1,60 +1,47 @@
 # Signals: spans, errors, logs and metrics
 
-Which Sentry signals a journey uses, when each one earns its place, and the gate for the
-ones that cost the customer quota.
+Which Sentry signals a journey uses and the role each one plays.
 Roles and naming are in [`journey-model.md`](journey-model.md); every rule there
 (scrub-safe names, no IDs in names, coded values) applies to logs and metrics too.
 
 ## What each signal answers
 
-| Signal | Answers | Sampled? | Gate |
+| Signal | Answers | Sampled? | Proposed for |
 | --- | --- | --- | --- |
-| Spans | Where a run went, how long each step took, how it ended | Yes, by the trace sample rate | Tracing must be on |
-| Errors | Which failures need someone to fix code, grouped as issues for triage and Seer | No | None: part of every plan |
-| Logs | The detail of one failure: provider response, decline code, the inputs that mattered | Not tied to the trace sample rate | Opt-in, confirmed by the user |
-| Metrics | Exact counts and values for every run: completion rate, value at risk | Typically sent for every run | Opt-in, confirmed by the user |
+| Spans | Where a run went, how long each step took, how it ended | Yes, by the trace sample rate | Every journey; tracing must be on |
+| Errors | Which failures need someone to fix code, grouped as issues for triage and Seer | No | `failed` outcomes |
+| Logs | The detail of one failure: provider response, decline code, the inputs that mattered | Not tied to the trace sample rate | Failure detail on non-success outcomes |
+| Metrics | Exact counts and values for every run: completion rate, value at risk | Typically sent for every run | Pure counts and values |
 
-Spans are the base and are always in the spec.
-Errors are added for `failed` outcomes (code or dependency broke), not for `rejected`
-ones (the user or a rule said no): a wrong password is not a bug.
+Propose each signal for its role, by default:
 
-Logs and metrics are worth proposing when:
+- **Spans, always.** Every spec keeps them: the other signals correlate through the
+  trace.
+- **Errors for `failed` outcomes** (code or dependency broke), not for `rejected` ones
+  (the user or a rule said no): a wrong password is not a bug.
+- **Logs for failure detail:** one log per non-success terminal outcome, carrying the
+  detail a span attribute should not hold (a provider’s decline code and message, a
+  validation result), linked to the trace when there is one.
+- **Metrics for pure counts:** the `<journey>.runs` counter, plus duration and value
+  when the journey has them (see below).
+
+Say in the spec what each one adds for this journey.
+They matter most when:
 
 - the trace sample rate is below 100%, so span counts are estimates and some failed runs
   leave no trace (metrics give the exact count; a log keeps the failure detail);
-- the journey is Critical, or moves money, so exact completion and value matter;
-- failures need detail a span attribute should not hold (a provider’s decline code and
-  message, a validation result) — a log carries it, linked to the trace when there is
-  one.
+- the journey is Critical, or moves money, so exact completion and value matter.
 
-Otherwise say spans are enough, and why.
+## Quota and declining
 
-## The gate for logs and metrics
+Logs and Application Metrics come with an included quota on Team, Business and Developer
+plans, so propose them like spans and errors: do not check quota or ask for a yes before
+proposing them. The volume rules below keep them small (one log per non-success run, at
+most three metrics).
 
-Logs and Application Metrics are available on Team, Business and Developer plans, with
-an included quota and pay-as-you-go beyond it.
-Whether a given organization has room for them is a business decision the code cannot
-see. Never add them by default.
-
-1. **Look for evidence** with the Sentry MCP, scoped to the project when known:
-   - In use: `search_logs` and `search_metrics` with `count()` over `30d`. Data means
-     the product is set up for this organization.
-   - Quota trouble: `find_dropped_events` with dataset `logs` or `metrics` and outcome
-     `rate_limited`. Drops for a quota reason mean adding more volume needs a budget
-     conversation first.
-2. **Ask the user**, with what you found: “Logs are in use in this org and nothing is
-   being dropped for quota.
-   Add one log per failed run to checkout?
-   Metrics show no data in this org; is Application Metrics on your plan?”
-   Offer each signal separately.
-3. **Record the answer** in the spec header (`Signals`) and in the journey context file
-   (see [`context.md`](context.md)), with who confirmed it and when.
-   Without a yes, the spec is spans and errors only, and §8 notes logs and metrics as
-   available, once, without repeating the pitch.
-
-If the user or an SE has already recorded the decision in the context file, use it and
-say so instead of asking again, but only when it names who confirmed it and when, it is
-less than 90 days old, and you have read it back to the user in Step 3. Otherwise ask.
+If the user declines a signal, or the context file records it as not wanted (see
+[`context.md`](context.md)), leave it out, note it in the spec header (`Signals`) and
+the context file with the reason, and do not pitch it again.
 
 ## Delivery route constraints
 

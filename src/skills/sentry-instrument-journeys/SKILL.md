@@ -1,6 +1,6 @@
 ---
 name: sentry-instrument-journeys
-description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and write a spec for instrumenting them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors, and logs and metrics where the customer's plan and choice allow — tailored to the team's goals, conventions and existing Sentry setup, with a plan for dashboards, saved queries and monitors. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives (read-only), then write a spec and a brief per journey. The skill stops at the spec; it never changes application code or runs the application, and the team's engineers, or their own coding agent pointed at the spec, implement it. When the user asks, it can create the journey's dashboard in Sentry through the MCP. Use when asked to plan the instrumentation of a user flow, funnel, business process or critical journey, or to find where users drop off or fail.
+description: Find an application's key business journeys (sign-up, checkout, provisioning, payments) and write a spec for instrumenting them in Sentry end to end — traces with an outcome, a failure reason and a business value, plus errors for failures, logs for failure detail and metrics for exact counts — tailored to the team's goals, conventions and existing Sentry setup, with a plan for dashboards, saved queries and monitors. Propose candidates from the code, have the user choose and set an impact level, check what Sentry already receives (read-only), then write a spec and a brief per journey. The skill stops at the spec; it never changes application code or runs the application, and the team's engineers, or their own coding agent pointed at the spec, implement it. When the user asks, it can create the journey's dashboard in Sentry through the MCP. Use when asked to plan the instrumentation of a user flow, funnel, business process or critical journey, or to find where users drop off or fail.
 license: Apache-2.0
 ---
 # Sentry Instrument Journeys
@@ -159,10 +159,9 @@ For each chosen journey, confirm with the user:
 
 Then settle the signals for the chosen journeys, following
 [`references/journeys/signals.md`](references/journeys/signals.md): spans always; errors
-for `failed` outcomes; logs and metrics only when the evidence and the user say the plan
-has room for them and they help this journey.
-Show the evidence (in use, quota drops, sample rate) and ask; never add logs or metrics
-by default.
+for `failed` outcomes; logs for failure detail; metrics for pure counts.
+Propose all of them by default, without checking quota first, and leave out only what
+the user declines.
 
 Record their answers as given, and write them to `.agents/journeys/CONTEXT.md` (see the
 context reference for what not to store).
