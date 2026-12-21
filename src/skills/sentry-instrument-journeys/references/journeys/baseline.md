@@ -27,8 +27,8 @@ Rule out the SDK’s own drops before blaming the code: transactions for redirec
 auth-failure responses (the Node SDK’s default drops 301 to 303, 305 to 399 and 401 to
 404; other SDKs and versions differ, so check the installed one), ignored or
 health-check routes, a sampler that excludes it, and scrubbing.
-Say which one the data points to and how the numbers show it; the spec
-then handles it as an SDK-default override (check J22), never as a guess.
+Say which one the data points to and how the numbers show it; the spec then handles it
+as an SDK-default override (check J22), never as a guess.
 
 ## The numbers
 
