@@ -4,8 +4,8 @@
 # own Sentry configuration and only has its DSN pointed at the endpoint, so the check
 # covers the real send path and needs no per-language fake transport.
 #
-# Node: the default drops 301-303 and 401-403 responses, a second integration does not
-# change that, and the owning integration's own option does.
+# Node: the default drops 301-303, 305-399 and 401-404 responses, a second integration
+# does not change that, and the owning integration's own option does.
 # Python (WSGI): the default records all of them.
 # Skills in this repo that advise changing these defaults rely on this, so a change in an
 # SDK shows up here first.
