@@ -21,6 +21,14 @@ Map each step you cited to what automatic instrumentation already records:
 
 Steps with no matching data are part of the gap; do not guess a match.
 
+A step with log lines or other evidence that it ran but no span is a different finding
+from a step that is not instrumented.
+Rule out the SDK’s own drops before blaming the code: transactions for redirects (301 to
+303\) and 401 to 403 responses, ignored or health-check routes, a sampler that excludes
+it, and scrubbing.
+Say which one the data points to and how the numbers show it; the spec
+then handles it as an SDK-default override (check J22), never as a guess.
+
 ## The numbers
 
 Scope every query to the project and production environment from the context file, over

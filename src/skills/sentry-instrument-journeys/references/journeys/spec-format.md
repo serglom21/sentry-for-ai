@@ -2,8 +2,9 @@
 
 One file per journey: `.agents/journeys/<journey_id>-SPEC.md`. The spec is written for
 whoever implements it, an engineer or a coding agent working outside this skill, so it
-states what to add and nothing they should decide. Keep the section numbers: the requirements and acceptance criteria refer to each
-other by number.
+states what to add and nothing they should decide.
+Keep the section numbers: the requirements and acceptance criteria refer to each other
+by number.
 
 ## Template
 
@@ -83,6 +84,11 @@ in <surface> for step Y, as a child of Z" or "The root span MUST carry X as a st
 with one of: a, b, c, set on every terminal path". End each with the questions it
 answers: (answers Q1, Q2).>
 
+**Rn** — <When a step is hidden by an SDK default (check J22), its own requirement,
+marked RISK: SDK default: the default being changed, the baseline evidence, the option
+and the integration that owns it in the SDK version in use (change that integration's
+option; do not add a second integration next to it), and the local check in §7.>
+
 **Rn** — No personal data, card data, token or raw provider payload in any span name,
 operation or attribute.
 
@@ -149,6 +155,9 @@ someone drive it, and note which step was not exercised.
 Include one failing path, and — when the code has a global error handler — a run that ends
 in an unhandled error (a test throw at a safe point, removed afterwards): the outcome must
 read `failed`.
+If a requirement overrides an SDK default (RISK: SDK default), exercise it with a real
+request locally, before and after the change, and show that the transaction now appears
+in a captured event; a typecheck and unit tests do not count.
 No journey attribute may read `[Filtered]`.
 
 ## 8. Out of scope
@@ -180,9 +189,8 @@ Omit the section, and the file, if the user does not want one.>
 
 - Only failed checks from [`checks.md`](checks.md) become requirements, plus the
   provenance stamp, which every spec carries as its last requirement (see the journey
-  model).
-  If no check failed, there is no spec to write: the stamp alone is not a reason to write
-  one.
+  model). If no check failed, there is no spec to write: the stamp alone is not a reason
+  to write one.
 - If the SDK is not installed, R1 is the setup, and §5 starts with it.
   Take the steps from the platform page in `sdk-docs.md`; keep it to errors and tracing.
 - Fetch the platform’s custom-instrumentation page for §5 and §6 at the time of writing.
@@ -192,10 +200,10 @@ Omit the section, and the file, if the user does not want one.>
 - Logs, metrics and errors follow [`signals.md`](signals.md); their §5 calls come from
   the platform’s logs and metrics pages, routed through the logger the code already
   uses.
-- A journey that crosses traces at a sample rate below 100% gets the sampling requirement
-  the user chose (journey model, “Sampling a run as a unit”).
-  If they left sampling alone, add none and say in §1 which questions are estimates.
-- §10 is written from [`dashboards.md`](dashboards.md). It proposes; the skill creates
-  only the dashboard, and only when the user asks.
+- A journey that crosses traces at a sample rate below 100% gets the sampling
+  requirement the user chose (journey model, “Sampling a run as a unit”). If they left
+  sampling alone, add none and say in §1 which questions are estimates.
+- §10 is written from [`dashboards.md`](dashboards.md).
+  It proposes; the skill creates only the dashboard, and only when the user asks.
 - A journey whose result arrives after the code that sets the outcome gets a requirement
   on the later path too (check J21).

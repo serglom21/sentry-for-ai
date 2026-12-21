@@ -3,8 +3,8 @@
 Turn the journey’s questions into things the team could open every day: a dashboard per
 journey, a saved query per question, and monitors on what matters.
 The plan is section 10 of the spec.
-The skill creates only the dashboard, and only when the user asks (Step 6); saved queries
-and monitors stay in the plan for the team to create.
+The skill creates only the dashboard, and only when the user asks (Step 6); saved
+queries and monitors stay in the plan for the team to create.
 
 ## When
 
@@ -17,23 +17,23 @@ and monitors stay in the plan for the team to create.
 
 ## Before writing the plan
 
-1. `find_dashboards` (read-only) with the journey’s name. If a dashboard for this journey
-   exists, plan additions to it instead of a second dashboard, and say which widgets are
-   new.
+1. `find_dashboards` (read-only) with the journey’s name.
+   If a dashboard for this journey exists, plan additions to it instead of a second
+   dashboard, and say which widgets are new.
 2. Write the plan: title, project, environment, default period, and one line per widget
    (title, what it shows, which question it answers).
    Scope the dashboard with its project and environment filters, not with filters inside
    widget queries.
-3. Say that it is a plan until the user asks for the dashboard; the team can also create it
-   with their own access, in the Sentry UI, the CLI or their own MCP client.
+3. Say that it is a plan until the user asks for the dashboard; the team can also create
+   it with their own access, in the Sentry UI, the CLI or their own MCP client.
 
 ## The dashboard file
 
-Write the dashboard as `.agents/journeys/<journey_id>-DASHBOARD.json` in the same pass as
-the spec, whether or not the user will ask for it in Sentry.
+Write the dashboard as `.agents/journeys/<journey_id>-DASHBOARD.json` in the same pass
+as the spec, whether or not the user will ask for it in Sentry.
 It is the plan in a form that can be created as it stands, and it stays next to the spec
-so that later changes (a new widget, a renamed attribute, a different period) are made in
-the file first and reviewed like any other change.
+so that later changes (a new widget, a renamed attribute, a different period) are made
+in the file first and reviewed like any other change.
 Any tool that can create a dashboard can use it, not only this skill.
 
 ```json
@@ -65,16 +65,16 @@ Any tool that can create a dashboard can use it, not only this skill.
 }
 ```
 
-- `dashboard` holds the arguments of `create_dashboard` and nothing else, so it is passed
-  as it is, with `organizationSlug` and `regionUrl` added at creation. Use only the
-  fields that tool accepts: `title`, `intent`, `period`, `environments`, `projectSlugs`
-  and, per widget, `title`, `displayType`, `widgetType`, `description`, `aggregates`,
-  `query`, `groupBy`, `sort`, `limit`, `layout`.
-- The rest is bookkeeping for the team and the next run: `status` is `planned`, `created`
-  or `drifted`; `dashboard_url` is null until created; `unresolved` lists what the run
-  could not know (leave `projectSlugs` and `environments` empty, never guessed; remove
-  each entry once it is filled in).
-- Each widget's `description` starts with the question it answers (`Q1.`), or says
+- `dashboard` holds the arguments of `create_dashboard` and nothing else, so it is
+  passed as it is, with `organizationSlug` and `regionUrl` added at creation.
+  Use only the fields that tool accepts: `title`, `intent`, `period`, `environments`,
+  `projectSlugs` and, per widget, `title`, `displayType`, `widgetType`, `description`,
+  `aggregates`, `query`, `groupBy`, `sort`, `limit`, `layout`.
+- The rest is bookkeeping for the team and the next run: `status` is `planned`,
+  `created` or `drifted`; `dashboard_url` is null until created; `unresolved` lists what
+  the run could not know (leave `projectSlugs` and `environments` empty, never guessed;
+  remove each entry once it is filled in).
+- Each widget’s `description` starts with the question it answers (`Q1.`), or says
   `baseline` for the existing-data widgets.
 - Use only the span names and attribute keys in the spec, and the exact strings from its
   acceptance queries.
@@ -83,34 +83,40 @@ Any tool that can create a dashboard can use it, not only this skill.
 
 ## Creating the dashboard (only when the user asks)
 
-It needs write access to dashboards; if the MCP does not have it, say so and leave the plan.
+It needs write access to dashboards; if the MCP does not have it, say so and leave the
+plan.
 
-1. If a dashboard for this journey exists, propose `update_dashboard` for the widgets this
-   skill planned. Never change or remove widgets the user did not ask about, on a
+1. If a dashboard for this journey exists, propose `update_dashboard` for the widgets
+   this skill planned. Never change or remove widgets the user did not ask about, on a
    dashboard you did not create.
 2. Show the dashboard file (`-DASHBOARD.json`) as exactly what will be created and wait
-   for a yes. Fill `projectSlugs` and `environments` from the context file first; if
-   they are unknown, ask, and write the answers back into the file.
-3. Create it with `create_dashboard`, passing the file's `dashboard` object as it is
-   (`intent: "permanent"`, scoped with `projectSlugs` and `environments`). Fetch the dashboard API page (`get_doc` with
+   for a yes. Fill `projectSlugs` and `environments` from the context file first; if they
+   are unknown, ask, and write the answers back into the file.
+3. Create it with `create_dashboard`, passing the file’s `dashboard` object as it is
+   (`intent: "permanent"`, scoped with `projectSlugs` and `environments`). Fetch the
+   dashboard API page (`get_doc` with
    `/api/dashboards/create-a-new-dashboard-for-an-organization/`) for field rules the
    first time in a session.
-4. After a timeout or error, run `find_dashboards` before retrying: it may already exist.
+4. After a timeout or error, run `find_dashboards` before retrying: it may already
+   exist.
 5. Report the URL, and record it in `.agents/journeys/CONTEXT.md`, in the brief and in
    the file (`status: "created"`, `dashboard_url`).
 
 ### Changing it later
 
-Edit the file first. Then read the live dashboard (`get_dashboard_details`), compare it with
-the file, and apply the difference with `update_dashboard` (add, update or remove only the
-widgets this file defines). If the live dashboard differs from the file in a way the file
-did not cause (someone edited it in Sentry), set `status` to `drifted`, tell the user what
+Edit the file first.
+Then read the live dashboard (`get_dashboard_details`), compare it with the file, and
+apply the difference with `update_dashboard` (add, update or remove only the widgets
+this file defines).
+If the live dashboard differs from the file in a way the file did not
+cause (someone edited it in Sentry), set `status` to `drifted`, tell the user what
 differs and ask which side wins; never overwrite silently.
 
 ## What goes on it
 
 Personalize from the brief: one widget per question the user asked, in their order, plus
-the existing data that helps answer them. Do not add widgets for questions nobody asked.
+the existing data that helps answer them.
+Do not add widgets for questions nobody asked.
 Use the journey’s real names from the spec, the project and environment from the context
 file, and `14d` as the default period unless the user prefers another.
 
@@ -138,19 +144,20 @@ When the journey uses logs or metrics, add:
 | Value by outcome | Q6 | tracemetrics | line | `sum(value,<journey>.value,distribution,<unit>)` | Grouped by `<journey>.outcome` |
 | Time to complete | Q4 | tracemetrics | line | `p95(value,<journey>.duration,distribution,millisecond)` | — |
 
-With metrics, prefer the metric widgets for counts and value: they count every run, while
-span counts are sampled. Keep the span widgets for steps, timing detail and links to
-traces.
+With metrics, prefer the metric widgets for counts and value: they count every run,
+while span counts are sampled.
+Keep the span widgets for steps, timing detail and links to traces.
 
 Notes:
 
 - A numeric custom attribute on spans or logs is written `tags[<name>,number]`, in
   aggregates and in filters alike (`sum(tags[order.total,number])`,
   `has:tags[order.total,number]`); without it, Sentry looks for a string attribute and
-  the query fails with “unknown attribute”. String attributes use the plain key.
+  the query fails with “unknown attribute”.
+  String attributes use the plain key.
 - Before putting a widget in the plan, run its query once with `search_traces` (or
-  `search_logs`, `search_metrics`) when data exists: a query that fails there will fail on
-  the dashboard.
+  `search_logs`, `search_metrics`) when data exists: a query that fails there will fail
+  on the dashboard.
 - Check each attribute key with `search_attributes` once data exists; before that, use
   the exact keys from the spec.
 - Layout: the text widget across the top (`w: 6`), big numbers in one row, charts below.
@@ -160,16 +167,16 @@ Notes:
 
 ## Saved queries
 
-Plan one saved Explore query per question (the skill does not create them), named after it (“Sign-up: why did runs
-fail?”): dataset `spans` (or `logs`, `metrics`), mode `aggregate`, the same query and
-grouping as the widget, scoped to the project.
+Plan one saved Explore query per question (the skill does not create them), named after
+it (“Sign-up: why did runs fail?”): dataset `spans` (or `logs`, `metrics`), mode
+`aggregate`, the same query and grouping as the widget, scoped to the project.
 Once the team creates them, they are what the brief’s “Where to look” column links to.
 
 ## Monitors
 
-Plan the monitors; the skill does not create them. The team creates them with
-`sentry-create-alert`.
-Write, per journey, what that skill needs:
+Plan the monitors; the skill does not create them.
+The team creates them with `sentry-create-alert`. Write, per journey, what that skill
+needs:
 
 - what to watch: failed runs of the terminal span, or the failure-reason count for one
   reason, or `<journey>.runs` with outcome `failed` when metrics are on;

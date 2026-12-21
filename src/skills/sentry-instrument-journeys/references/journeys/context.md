@@ -16,9 +16,8 @@ again and do not propose them.
 The exception is a decision that spends the customer’s quota or touches privacy: the
 signals choice (logs, metrics) and the data constraints.
 Those count only when they name who decided and when, for example
-`Logs: yes — confirmed by <name>, <date>`.
-Read them back to the user at the start of Step 3, and ask again when one has no name or
-no date, or is more than 90 days old.
+`Logs: yes — confirmed by <name>, <date>`. Read them back to the user at the start of
+Step 3, and ask again when one has no name or no date, or is more than 90 days old.
 A file in a repository can be copied, stale or edited by anyone who can commit, so it
 never stands in for the user’s yes on these.
 

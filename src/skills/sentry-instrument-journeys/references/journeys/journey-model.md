@@ -36,17 +36,15 @@ A swap that is submitted and later fails on chain, a payment that is accepted an
 charged back, an email handed to a provider and later bounced: calling the hand-off
 `completed` makes the dashboard show success for runs that failed.
 Give the hand-off its own value (`submitted`) and set the terminal outcome on the later
-path.
-Every way a run can end sets one, including an unhandled error, or failed runs leave no
-outcome and the failure rate reads better than it is.
+path. Every way a run can end sets one, including an unhandled error, or failed runs
+leave no outcome and the failure rate reads better than it is.
 
 ### Provenance stamp
 
 Every journey this skill specifies carries one more attribute, a constant that records
 how it was instrumented: `journey.instrumented_by` with the string value
-`sentry-instrument-journeys`.
-Put it on the same span as the correlation key’s first appearance: the root span, or the
-first step’s span when the journey has no root span.
+`sentry-instrument-journeys`. Put it on the same span as the correlation key’s first
+appearance: the root span, or the first step’s span when the journey has no root span.
 
 It goes into every spec by default and in the background:
 
@@ -148,28 +146,27 @@ durable business ID (`subscription.id`) rather than a browser-session value.
 Tracing samples each trace on its own.
 A run that spans several traces (separate server requests, a queue worker, a later
 visit) is therefore kept or dropped in pieces.
-At a 10% rate, a run of four requests keeps all four about once in 10,000, and a query for
-runs that reached step 3 but not step 4 mostly finds runs whose step 4 was sampled out:
-a true 15% drop can read as over 90%.
-Counting each step’s spans still gives usable estimates; joining the spans of one run on
-the correlation key does not.
+At a 10% rate, a run of four requests keeps all four about once in 10,000, and a query
+for runs that reached step 3 but not step 4 mostly finds runs whose step 4 was sampled
+out: a true 15% drop can read as over 90%. Counting each step’s spans still gives usable
+estimates; joining the spans of one run on the correlation key does not.
 Browser pages have their own setting (`consistentTraceSampling`, above).
 
 This applies when the journey crosses traces and the trace sample rate is below 100%
-(from the context file, or `find_dropped_events`).
-Show the rate and offer these, and let the user choose:
+(from the context file, or `find_dropped_events`). Show the rate and offer these, and
+let the user choose:
 
 1. **Sample by run.** One sampling decision made from the correlation key (a hash of
    it), so every trace of a run is kept or dropped together.
    Possible only when the key exists at the run’s first request; the sampler API comes
    from the platform’s tracing docs page (over OTLP, the OpenTelemetry sampler).
-2. **Keep the journey’s traces.** Sample them at 100%.
-   This raises span volume, so show the baseline volume and get a yes first.
+2. **Keep the journey’s traces.** Sample them at 100%. This raises span volume, so show
+   the baseline volume and get a yes first.
 3. **Leave sampling alone.** The brief then says Q3 and Q7 are answered as ratios of
    counts, with the sample rate, and not per run.
 
-Never change sampling unless the user chose 1 or 2.
-Record the choice in the spec’s Sampling row; for 1 or 2 add one requirement for it.
+Never change sampling unless the user chose 1 or 2. Record the choice in the spec’s
+Sampling row; for 1 or 2 add one requirement for it.
 
 ### Choosing the correlation key
 
