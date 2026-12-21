@@ -20,6 +20,7 @@ by number.
 | Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
 | Signals | Spans, errors<, logs><, metrics> — <who confirmed logs and metrics, and when> |
 | Sampling | <trace sample rate; how runs are sampled: by run, journey traces at 100%, or unchanged> |
+| Who is measured | <everyone, or only users who opted in, with the file and line of the gate; "not checked" if the code was not read for it> |
 | Effects and sandbox | <steps with an external effect and the sandbox or test mode for each, or “none: do not run for real”> |
 | Owner | <team or CODEOWNERS entry, from the context file> |
 | Requirements | <n> |
@@ -180,7 +181,9 @@ journey and what each would add, without repeating it elsewhere.>
 
 ## 9. Open questions
 
-<Each item the user did not settle, marked NEEDS CLARIFICATION: success values, the
+<If the journey's outcomes are already recorded as analytics events, an item asking
+whether the owner also wants them in Sentry, and which is the source of truth for counts.
+Each item the user did not settle, marked NEEDS CLARIFICATION: success values, the
 correlation key, a step boundary, a failure-reason list. Do not guess them.>
 
 ## 10. Dashboard, saved queries and monitors (proposal)

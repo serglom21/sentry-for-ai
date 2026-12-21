@@ -1,0 +1,5 @@
+references/journeys/spec-format.md	| Who is measured |
+references/journeys/context.md	Who is measured:
+references/journeys/context.md	Already measured elsewhere:
+references/journeys/discovery.md	it does not decide
+references/journeys/spec-format.md	which is the source of truth for counts
