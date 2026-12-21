@@ -20,9 +20,9 @@ Propose each signal for its role, by default:
 - **Errors for `failed` outcomes** (code or dependency broke), not for `rejected` ones
   (the user or a rule said no): a wrong password is not a bug.
 - **Logs for failure detail:** one log per `failed` outcome (and per `rejected` one
-  whose reason adds something), carrying the
-  detail a span attribute should not hold (a provider’s decline code and message, a
-  validation result), linked to the trace when there is one.
+  whose reason adds something), carrying the detail a span attribute should not hold (a
+  provider’s decline code and message, a validation result), linked to the trace when
+  there is one.
 - **Metrics for pure counts:** the `<journey>.runs` counter, plus duration and value
   when the journey has them (see below).
 
@@ -38,54 +38,52 @@ A signal that serves no ranked question stays out, and the spec says so in one l
 | How long a step took, where a run stopped, what order things happened in | Span | Duration and flow are what spans are for |
 | An exact count or rate: runs, completions, failures | Metric | Counts do not depend on the trace sample rate |
 | A value summed or averaged across runs (money, items, bytes) | Metric | Distributions answer it without opening traces |
-| The detail of one failure: the provider's code, the validation result | Log | Too large for a span attribute, wanted once per failure |
+| The detail of one failure: the provider’s code, the validation result | Log | Too large for a span attribute, wanted once per failure |
 | Code or a dependency broke and someone must fix it | Error | Grouped into issues for triage |
 | A fact about one run that other facts join on (outcome, step, segment) | Span attribute | It stays with the trace |
 
 Four judgments the spec makes explicit:
 
-- **A span that exists only to count something becomes a metric.**
-  If a proposed span has no duration and no place in the flow (a marker emitted so that
-  a dashboard can count it), propose the counter instead.
+- **A span that exists only to count something becomes a metric.** If a proposed span
+  has no duration and no place in the flow (a marker emitted so that a dashboard can
+  count it), propose the counter instead.
   Keep it as a span only when someone will want to open the trace.
-- **A journey that crosses traces leans on metrics.**
-  Its spans do not share one trace, so a count taken from spans depends on the runs being
-  sampled together; the counter does not.
-  Propose the counter, and say that the span-based count needs the J20 decision.
-- **Log `failed` outcomes always; log `rejected` outcomes only when the coded reason adds
-  something the span already lacks.**
-  A rejection with a single known reason (a wrong password) is already a counted
-  outcome: the counter and the span attribute carry it, so no log.
-- **Reuse what the code already emits.**
-  Before proposing a log, find the `logger.error` or `logger.warn` call on that failure
-  path and extend it (route that logger to Sentry, add the coded reason and run ID).
-  Before proposing a counter, search for an existing counter of the same outcome
-  (Prometheus, StatsD, an analytics event) and say which one the spec would extend,
-  replace or leave alone.
+- **A journey that crosses traces leans on metrics.** Its spans do not share one trace,
+  so a count taken from spans depends on the runs being sampled together; the counter
+  does not. Propose the counter, and say that the span-based count needs the J20
+  decision.
+- **Log `failed` outcomes always; log `rejected` outcomes only when the coded reason
+  adds something the span already lacks.** A rejection with a single known reason (a
+  wrong password) is already a counted outcome: the counter and the span attribute carry
+  it, so no log.
+- **Reuse what the code already emits.** Before proposing a log, find the `logger.error`
+  or `logger.warn` call on that failure path and extend it (route that logger to Sentry,
+  add the coded reason and run ID). Before proposing a counter, search for an existing
+  counter of the same outcome (Prometheus, StatsD, an analytics event) and say which one
+  the spec would extend, replace or leave alone.
   Never add a second emission of a fact the code already sends.
 
 When spans are enough, say so and say why.
 A journey with a single process, a trace sample rate of 100%, outcome and failure reason
 already on the span, and no ranked question about exact counts, value or failure detail
 needs no log or metric; write one line under the spec header explaining which of those
-holds.
-A spec that proposes no log and no metric without that line is incomplete.
+holds. A spec that proposes no log and no metric without that line is incomplete.
 
 Three worked cases, to calibrate:
 
 - **An import endpoint that already logs one summary line per run** with imported and
-  skipped counts through the Sentry logger, and already uses the SDK's metrics API
+  skipped counts through the Sentry logger, and already uses the SDK’s metrics API
   elsewhere. Reuse that log; do not add a success log.
   Propose one `<journey>.runs` counter by outcome in the same call style as the existing
   metrics, a log only on the `failed` path, and none for the validation rejections (one
   known reason each; the counter and the span attribute carry them).
 - **A nightly admin job on one process**, trace sample rate 100%, outcome and failure
-  reason on its span, and a duration metric already emitted. Spans are enough: write the
-  one line saying so, and do not add a second duration.
-- **A checkout that spans a redirect to a payment provider**, with a trace sample rate of
-  20%. It crosses traces and money moves: propose the counter and the value distribution,
-  a log with the provider's decline code on `failed`, and the J20 decision for the
-  span-based count.
+  reason on its span, and a duration metric already emitted.
+  Spans are enough: write the one line saying so, and do not add a second duration.
+- **A checkout that spans a redirect to a payment provider**, with a trace sample rate
+  of 20%. It crosses traces and money moves: propose the counter and the value
+  distribution, a log with the provider’s decline code on `failed`, and the J20 decision
+  for the span-based count.
 
 Signals matter most when:
 
@@ -100,8 +98,8 @@ Signals matter most when:
 
 Logs and Application Metrics come with an included quota on Team, Business and Developer
 plans, so propose them like spans and errors: do not check quota or ask for a yes before
-proposing them. The volume rules below keep them small (one log per failed run, at
-most three metrics). Choosing which facts need them is a separate judgment, above.
+proposing them. The volume rules below keep them small (one log per failed run, at most
+three metrics). Choosing which facts need them is a separate judgment, above.
 
 If the user declines a signal, or the context file records it as not wanted (see
 [`context.md`](context.md)), leave it out, note it in the spec header (`Signals`) and
