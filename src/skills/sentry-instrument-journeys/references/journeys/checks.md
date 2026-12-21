@@ -112,11 +112,23 @@ Before a requirement overrides a default, confirm from the SDK docs for the inst
 version which integration owns the option, and use that integration’s own option instead
 of adding a second integration next to it: the default one stays installed and keeps
 applying its own default.
+In the Node SDK the option is `dropSpansForIncomingRequestStatusCodes` on
+`httpIntegration`. `httpServerSpansIntegration` takes the same list as
+`ignoreStatusCodes`, but configuring it next to the default changes nothing, because the
+default still drops what it dropped before.
+The option replaces the default list, so the requirement writes the full list of
+statuses to drop, not only the ones to keep.
 The requirement then says, in its own words: the default being changed, the evidence
 (the baseline numbers), the owning integration and option, and “RISK: SDK default”.
 Its verification is a real request made locally before and after the change, with the
 transaction shown in a captured event; a typecheck and unit tests do not count, and a
 status the code cannot produce locally is reported as not exercised.
+The same request set also includes a path no route matches and a path the repo’s own
+config ignores (a health check, an auth route), and the check passes only if neither
+shows up as a new transaction.
+Keeping redirects and 401s lets in scanner probes, and requests the config skips on
+purpose can appear as stray handler transactions, so the requirement names both as “must
+not appear”.
 
 J18 and J19 apply only to the signals settled in Step 3 (see
 [`signals.md`](signals.md)); when a signal was declined, the check is not run and not
