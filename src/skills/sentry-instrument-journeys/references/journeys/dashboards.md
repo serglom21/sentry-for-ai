@@ -89,7 +89,9 @@ Any tool that can create a dashboard can use it, not only this skill.
 ## Creating the dashboard (only when the user asks)
 
 It needs write access to dashboards; if the MCP does not have it, say so and leave the
-plan.
+plan. `find_dashboards`, `create_dashboard` and `update_dashboard` may be catalog tools,
+reached via `search_sentry_tools` / `execute_sentry_tool` when they are not directly
+exposed.
 
 1. If a dashboard for this journey exists, propose `update_dashboard` for the widgets
    this skill planned. Never change or remove widgets the user did not ask about, on a

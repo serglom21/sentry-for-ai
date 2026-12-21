@@ -253,7 +253,11 @@ Follow [`references/journeys/dashboards.md`](references/journeys/dashboards.md):
 for an existing journey dashboard first (read-only), show the saved
 `.agents/journeys/<journey_id>-DASHBOARD.json` as exactly what will be created, wait for
 a yes, then create it from that file through the Sentry MCP, so what is in Sentry is
-what is on disk. It is the only thing this skill creates in Sentry.
+what is on disk. The dashboard tools (`find_dashboards`, `create_dashboard`,
+`update_dashboard`) may be catalog tools: reach them via `search_sentry_tools` /
+`execute_sentry_tool` if they are not directly exposed, and say so rather than guessing
+if the session does not grant them.
+It is the only thing this skill creates in Sentry.
 Saved queries and monitors stay in the plan for the team to create (monitors with
 `sentry-create-alert`). Widgets that group by an attribute with no data yet fill in once
 the team ships the instrumentation; say so.
