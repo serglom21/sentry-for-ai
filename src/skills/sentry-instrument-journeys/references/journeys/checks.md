@@ -64,8 +64,8 @@ correlation key or by making the journey span its parent.
 | J15 | Early rejections | Rejections before the handler (rate limit, captcha, invalid state) record a failure outcome and reason | Important |
 | J16 | Scrub-safe names | No attribute key or enumerated value contains a string Sentry’s default scrubbing matches (see the journey model) | Critical |
 | J17 | Failures reach Issues | A `failed` outcome captures an error tagged and fingerprinted with the coded failure reason (not for `rejected`) | Important |
-| J18 | Failure logs | Unless logs were declined: one log per non-success terminal outcome, with the run ID, step and coded reason, through the existing logger | Normal |
-| J19 | Journey metrics | Unless metrics were declined: a counter per terminal outcome (and value and duration distributions where they apply), with no ID attributes | Normal |
+| J18 | Failure logs | Unless logs were declined or the spec says why spans are enough: one log per `failed` outcome (and per `rejected` outcome whose reason adds something), with the run ID, step and coded reason, through the logger the failure path already uses | Normal |
+| J19 | Journey metrics | Unless metrics were declined or the spec says why spans are enough: a counter per terminal outcome (and value and duration distributions where they apply), with no ID attributes, and no second counter for an outcome the code already counts | Normal |
 | J20 | Run sampling | A journey that crosses traces has its runs sampled together (by run, or journey traces at 100%), or the trace sample rate is 100% | Important |
 | J21 | Outcome at the true end | The outcome is set where the business result is decided, not at a hand-off, and every way a run can end, including an unhandled error, sets one | Critical |
 | J22 | SDK defaults | A requirement that changes an SDK option or default (a status-code or route drop, an ignore list, a sampler, scrubbing) names the default it changes, the evidence that it hides the journey, the option and integration that own it in the SDK version in use, and a local request that shows the change took effect | Critical |

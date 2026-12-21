@@ -18,7 +18,7 @@ by number.
 | Current state from | <Sentry org and project, last 30 days> or <the code> |
 | Platform and SDK | <SDK package and version, or "not installed: see §5 Setup"> |
 | Span delivery | <Sentry SDK, or OpenTelemetry over OTLP> |
-| Signals | Spans, errors, logs, metrics — <any left out: declined by the user (who, when), or not supported on the delivery route> |
+| Signals | Spans, errors, logs, metrics — <any left out: declined by the user (who, when), not supported on the delivery route, or not needed, with the reason in one line> |
 | Sampling | <trace sample rate; how runs are sampled: by run, journey traces at 100%, or unchanged> |
 | Who is measured | <everyone, or only users who opted in, with the file and line of the gate; "not checked" if the code was not read for it> |
 | Effects and sandbox | <steps with an external effect and the sandbox or test mode for each, or “none: do not run for real”> |
