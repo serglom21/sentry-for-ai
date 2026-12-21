@@ -109,10 +109,9 @@ version which integration owns the option, and use that integration’s own opti
 of adding a second integration next to it: the default one stays installed and keeps
 applying its own default.
 In the Node SDK the option is `dropSpansForIncomingRequestStatusCodes` on
-`httpIntegration`.
-`httpServerSpansIntegration` takes the same list as `ignoreStatusCodes`, but configuring
-it next to the default changes nothing, because the default still drops what it dropped
-before.
+`httpIntegration`. `httpServerSpansIntegration` takes the same list as
+`ignoreStatusCodes`, but configuring it next to the default changes nothing, because the
+default still drops what it dropped before.
 The option replaces the default list, so the requirement writes the full list of
 statuses to drop, not only the ones to keep.
 The requirement then says, in its own words: the default being changed, the evidence
@@ -124,8 +123,8 @@ The same request set also includes a path no route matches and a path the repo�
 config ignores (a health check, an auth route), and the check passes only if neither
 shows up as a new transaction.
 Keeping redirects and 401s lets in scanner probes, and requests the config skips on
-purpose can appear as stray handler transactions, so the requirement names both as
-“must not appear”.
+purpose can appear as stray handler transactions, so the requirement names both as “must
+not appear”.
 
 J18 and J19 apply only to the signals settled in Step 3 (see
 [`signals.md`](signals.md)); when a signal was declined, the check is not run and not
