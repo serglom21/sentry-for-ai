@@ -101,9 +101,13 @@ It also fails when an unhandled error ends a run with no outcome: the top-level 
 path (a `finally` or the framework’s error hook) sets `failed`.
 
 J22 is the check for a spec that edits the SDK instead of adding spans.
-The SDK drops some traffic on its own (transactions for redirects and 401 to 403
+The SDK drops some traffic on its own (transactions for redirect and auth-failure
 responses, ignored routes, health checks), and a journey step answered that way has a
 log line and no span.
+The Node SDK’s default drops 301 to 303, 305 to 399 and 401 to 404, and keeps 300 and
+304 and the other 4xx; the Python WSGI default records all of them.
+Those ranges are for the version the harness pins, so read the installed version’s
+default before relying on them.
 Before a requirement overrides a default, confirm from the SDK docs for the installed
 version which integration owns the option, and use that integration’s own option instead
 of adding a second integration next to it: the default one stays installed and keeps
