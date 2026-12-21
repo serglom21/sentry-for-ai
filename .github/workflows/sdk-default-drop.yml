@@ -1,0 +1,39 @@
+# Pins which incoming HTTP requests the Sentry SDKs (Node and Python) record, observed at
+# a fake ingest endpoint on localhost, so a change in an SDK's defaults is noticed here
+# before a skill's advice goes stale.
+#
+# Runs only when this check, its fixture or this workflow changes, and weekly so a new
+# SDK release is caught even when nothing here changes. The fixture pins
+# @sentry/node and sentry-sdk exactly; bumping one is the deliberate act that re-baselines
+# the expectations.
+#
+# It installs those two packages and talks to nothing but 127.0.0.1.
+
+name: SDK default drop
+
+on:
+  pull_request:
+    paths:
+      - scripts/check-sdk-default-drops.sh
+      - tests/sdk-default-drop/**
+      - .github/workflows/sdk-default-drop.yml
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.repository == 'getsentry/sentry-for-ai'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Check the pinned default-drop behavior
+        run: scripts/check-sdk-default-drops.sh

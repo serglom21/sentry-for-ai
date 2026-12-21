@@ -1,0 +1,8 @@
+{
+  "name": "sdk-default-drop-fixture",
+  "private": true,
+  "description": "Pins which incoming HTTP requests the Sentry SDKs record, observed at a fake ingest endpoint.",
+  "dependencies": {
+    "@sentry/node": "10.52.0"
+  }
+}
