@@ -112,7 +112,8 @@ journey with no root span, set it on the first step’s span.
 tracing enabled and the DSN read from the environment.>
 
 <For OpenTelemetry over OTLP: the exporter setup, then the OpenTelemetry calls the
-code already uses. Span and attribute names are the same either way.>
+code already uses. Span and attribute names are the same either way. Outcomes go in
+attributes and status, not span events, which Sentry drops; see `otlp.md`.>
 
 <For the Sentry SDK, the exact calls for this platform, copied from its
 custom-instrumentation docs page:
