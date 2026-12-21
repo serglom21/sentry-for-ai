@@ -66,6 +66,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^src/(skills|references)/
+      - id: journey-clauses
+        name: sentry-instrument-journeys keeps its pinned clauses
+        entry: scripts/check-journey-clauses.sh
+        language: system
+        pass_filenames: false
+        files: ^(src/skills/sentry-instrument-journeys/|scripts/journey-clauses\.d/)
       - id: journeys-spec-only
         name: sentry-instrument-journeys stops at the spec
         entry: scripts/check-journeys-spec-only.sh

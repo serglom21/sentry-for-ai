@@ -1,0 +1,11 @@
+references/journeys/handoff-prompt.md	own guidance (AGENTS.md
+references/journeys/handoff-prompt.md	Check that the spec still matches the code
+references/journeys/handoff-prompt.md	NEEDS CLARIFICATION
+references/journeys/handoff-prompt.md	Never trigger a real effect
+references/journeys/handoff-prompt.md	production credentials
+references/journeys/handoff-prompt.md	Do not push to the main branch
+references/journeys/handoff-prompt.md	Instrumentation must not change behavior
+references/journeys/handoff-prompt.md	change only the one the spec names
+references/journeys/handoff-prompt.md	confirm every span uses the same identifier
+references/journeys/handoff-prompt.md	do not add a second one
+SKILL.md	handoff-prompt.md
