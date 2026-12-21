@@ -78,6 +78,11 @@ Any tool that can create a dashboard can use it, not only this skill.
   `baseline` for the existing-data widgets.
 - Use only the span names and attribute keys in the spec, and the exact strings from its
   acceptance queries.
+- Quote a span name or value that contains a space: `span.name:"Transaction Outcome"`,
+  and `span.name:"Transaction *"` for a family of names.
+  The examples in this file use dotted names (`<journey>.*`) from the default style;
+  when the team’s own style differs (for example Title Case names), write the spec’s
+  names quoted, as the search query language reference describes.
 - Valid JSON, no comments, no secrets, no customer data: it is checked in with the spec.
 - Keep it in step with spec §10: if one changes, change the other in the same edit.
 
