@@ -177,6 +177,11 @@ entity can have many runs: several journeys reuse it, so it cannot tell their ru
 apart. A record created by the run itself is the exception: for sign-up, the new user’s
 ID identifies the run, survives a resend, and is already stored.
 
+Check that every span carrying the key gets its value from the same identifier.
+A name such as `id` or `actionId` can mean a request ID in one file and a record ID in
+another; read where each is assigned and cite the line in the spec.
+If the identifier does not exist yet at an early step, say where it first appears.
+
 Never derive the key from a secret — a confirmation or reset token, a session, a
 password, an API key — not even as a hash or a truncated digest.
 It ties telemetry to a credential, and secrets are usually replaced mid-run (a resend

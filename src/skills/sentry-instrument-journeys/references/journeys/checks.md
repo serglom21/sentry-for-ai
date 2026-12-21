@@ -33,7 +33,7 @@ span can be in the code and never reach Sentry (sampled out, disabled SDK, wrong
 | J9 | Value | A value attribute exists, when the journey moves money or a quantity | Important |
 | J10 | Value type | The value attribute is a number | Important |
 | J11 | Segment | A segment attribute exists | Normal |
-| J12 | Correlation key | The correlation key exists, when the journey crosses traces | Critical |
+| J12 | Correlation key | The correlation key exists, when the journey crosses traces, and every span that carries it gets its value from the same identifier | Critical |
 | J13 | Key is the application’s | The correlation key’s `source` is `user` | Low |
 | J14 | Linked pages | For a multi-page browser journey: linked traces and consistent sampling are configured | Important |
 | J15 | Early rejections | Rejections before the handler (rate limit, captcha, invalid state) record a failure outcome and reason | Important |
@@ -49,6 +49,18 @@ A missing middle step (J4) is worse than a missing last one: its time and drop-o
 counted against the step before it.
 Name drift (J5) produces no error and no data, and the fix is a rename, not new code —
 report it separately from missing.
+
+J12 fails silently when two spans carry the same key with values that never match.
+This happens when one surface holds a request ID and another holds the record ID the
+request created, or a UI-generated ID and a server-generated one, and the code names
+both `id` or `actionId`. Nothing errors, and the runs simply cannot be joined.
+For each span that will carry the key, open the code and name the variable and the line
+it comes from, then confirm the variables hold the same identifier by reading where each
+is assigned, not by reading its name.
+If the identifier is not available yet at an earlier span (a record ID that exists only
+after the first step), the spec says at which step it first appears and which span
+carries it, and gives the earlier span a different attribute or no key, rather than a
+value that will not match.
 
 J20 is a decision for the user, not a missing line of code: show the sample rate and the
 options in the journey model (“Sampling a run as a unit”), and record the choice.
